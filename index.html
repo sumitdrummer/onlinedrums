@@ -926,8 +926,9 @@
   .folder-embed{ grid-column:1/-1; }
   .folder-frame{
     position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--line);
-    background:#fff; box-shadow:0 24px 50px -28px rgba(0,0,0,.8);
+    background:#0e0e0e; box-shadow:0 24px 50px -28px rgba(0,0,0,.8);
   }
+  .folder-frame iframe, #sheetFrame.dark{ filter:invert(.92) hue-rotate(180deg); }
   .folder-frame iframe{ display:block; width:100%; height:clamp(440px,70vh,660px); border:0; }
   .folder-bar{ display:flex; justify-content:flex-end; margin-top:14px; }
   .folder-bar .sheet-view{ flex:none; padding:11px 22px; }
@@ -1895,7 +1896,7 @@ revealEls.forEach(el => io.observe(el));
   // Whole Google Drive folder, shown inside the page
   const PRACTICE_FOLDER = 'https://drive.google.com/drive/folders/1k1fBtdaK7yfN-oc2RM8beC1Xs3rKDz5H';
   const folderId = driveId(PRACTICE_FOLDER) || (PRACTICE_FOLDER.match(/folders\/([\w-]+)/)||[])[1];
-  const folderSrc = folderId ? 'https://drive.google.com/embeddedfolderview?id='+folderId+'#grid' : '';
+  const folderSrc = folderId ? 'https://drive.google.com/embeddedfolderview?id='+folderId+'#list' : '';
   const FULL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M21 8V3h-5M3 16v5h5M16 21h5v-5"/></svg>';
   const folderHtml = folderSrc ? `<div class="folder-embed">
       <div class="folder-frame"><iframe src="${folderSrc}" title="Practice sheets" loading="lazy"></iframe></div>
@@ -1930,11 +1931,11 @@ revealEls.forEach(el => io.observe(el));
   grid.addEventListener('click', (e)=>{
     const v = e.target.closest('.sheet-view'); if(!v) return;
     if(v.classList.contains('folder-full')){
-      mTitle.textContent = 'Practice Sheets'; mDl.style.display = 'none'; cover.style.display = 'none'; frame.src = folderSrc;
+      mTitle.textContent = 'Practice Sheets'; mDl.style.display = 'none'; cover.style.display = 'none'; frame.classList.add('dark'); frame.src = folderSrc;
       modal.classList.add('open'); document.body.style.overflow='hidden'; return;
     }
     const x = PRACTICE_SHEETS[+v.dataset.i];
-    mDl.style.display = ''; cover.style.display = '';
+    mDl.style.display = ''; cover.style.display = ''; frame.classList.remove('dark');
     mTitle.textContent = x.title; mDl.href = x.file; frame.src = x.preview;
     modal.classList.add('open'); document.body.style.overflow='hidden';
   });
