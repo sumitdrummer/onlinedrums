@@ -279,7 +279,7 @@
   /* ---------- Hero ---------- */
   .hero{
     position: relative;
-    min-height: 100svh;
+    min-height: 86svh;
     display: flex;
     align-items: center;
     padding: 100px 0 60px;
@@ -313,7 +313,7 @@
     position: relative;
     z-index: 2;
     width: min(1180px, 92vw);
-    margin: 0 auto;
+    margin: 0 auto 0 max(4vw, calc((100vw - 1180px) / 2));
   }
   .hero-tagline{
     font-size: clamp(20px, 3vw, 26px);
@@ -454,6 +454,25 @@
   }
   .btn-whatsapp:hover{ transform: translateY(-3px); background: #2fe377; box-shadow: 0 12px 28px -8px rgba(37,211,102,0.6); }
   .btn-whatsapp:active{ transform: translateY(-1px) scale(0.98); }
+  .btn-insta, .btn-mail{
+    display: inline-flex; align-items: center; gap: 8px;
+    font-weight: 800; font-size: 15px;
+    padding: 15px 26px; border-radius: 999px;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), box-shadow 0.25s ease, filter 0.2s ease;
+  }
+  .btn-insta{
+    color: #fff;
+    background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    box-shadow: 0 8px 20px -8px rgba(220,39,67,0.5);
+  }
+  .btn-mail{
+    color: #17140d;
+    background: var(--paper);
+    box-shadow: 0 8px 20px -8px rgba(255,255,255,0.25);
+  }
+  .btn-insta:hover, .btn-mail:hover{ transform: translateY(-3px); filter: brightness(1.08); }
+  .btn-insta:active, .btn-mail:active{ transform: translateY(-1px) scale(0.98); }
 
   /* Mirror the source poster: text stays on the left, photo stays fully
      visible on the right — never stacked, never overlapping. Below ~1180px
@@ -525,7 +544,7 @@
 
   /* ---------- Section shared ---------- */
   section{ position: relative; }
-  .section-pad{ padding: clamp(52px, 8vw, 92px) 0; }
+  .section-pad{ padding: clamp(36px, 5.5vw, 64px) 0; }
   .eyebrow{
     display: inline-flex; align-items: center; gap: 10px;
     font-family: 'JetBrains Mono', monospace;
@@ -576,7 +595,7 @@
     .features-grid{ grid-template-columns: repeat(2, 1fr); }
   }
   .feature{
-    padding: 40px 24px;
+    padding: 28px 20px;
     text-align: center;
     border-right: 1px solid var(--line-lo);
     position: relative;
@@ -735,7 +754,7 @@
   /* ---------- Kit gallery ---------- */
   .kit-strip{
     background: var(--bg-2);
-    padding: 46px 0;
+    padding: 28px 0;
     overflow: hidden;
     border-top: 1px solid var(--line-lo);
     border-bottom: 1px solid var(--line-lo);
@@ -770,7 +789,7 @@
   /* ---------- Testimonial-style keep growing ---------- */
   .keep-growing{
     text-align: center;
-    padding: clamp(70px, 10vw, 120px) 0;
+    padding: clamp(44px, 6.5vw, 76px) 0;
     background: var(--bg-2);
     border-top: 1px solid var(--line-lo);
   }
@@ -783,7 +802,7 @@
 
   /* ---------- Contact / Footer ---------- */
   .contact{
-    padding: clamp(60px, 9vw, 100px) 0 40px;
+    padding: clamp(40px, 6vw, 68px) 0 32px;
     text-align: center;
   }
   .contact-phone{
@@ -923,6 +942,19 @@
   .sheet-frame-wrap{ position:relative; flex:1; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:#2b2b2b; }
   .sheet-frame-wrap iframe{ width:100%; height:100%; border:0; background:#fff; }
   .sheet-frame-wrap .cover{ position:absolute; top:0; right:0; width:64px; height:56px; background:#2b2b2b; }
+  .sheet-thumb{
+    position:relative; display:block; width:100%; aspect-ratio:3/4; overflow:hidden; cursor:pointer; padding:0;
+    border-radius:10px; border:1px solid var(--line); background:#1a1814;
+  }
+  .sheet-thumb img{ position:relative; z-index:1; width:100%; height:100%; object-fit:cover; object-position:top; display:block; transition:transform .5s var(--ease-glide); }
+  .sheet-card:hover .sheet-thumb img{ transform:scale(1.04); }
+  .sheet-thumb .sheet-icon{ position:absolute; inset:0; margin:auto; width:64px; height:64px; z-index:0; }
+  .sheet-thumb .thumb-tag{ position:absolute; top:10px; right:10px; z-index:3; background:rgba(14,12,9,.8); }
+  .sheet-thumb::after{
+    content:''; position:absolute; inset:0; z-index:2; pointer-events:none;
+    background:linear-gradient(to top,rgba(0,0,0,.45),transparent 40%);
+  }
+  .sheet-title{ cursor:pointer; }
   .folder-embed{ grid-column:1/-1; }
   .folder-frame{
     position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--line);
@@ -939,7 +971,7 @@
 <div class="cursor-glow" id="cursorGlow"></div>
 
 <nav id="nav">
-  <div class="nav-logo">DRUMS<span>BYSUMIT</span></div>
+  <div class="nav-logo">DRUMS<span>BY SUMIT</span></div>
   <ul class="nav-links">
     <li><a href="#about">About</a></li>
     <li><a href="#learn">What You'll Learn</a></li>
@@ -1370,6 +1402,14 @@
       <a href="https://wa.me/918447778175?text=Hi%20Sumit%2C%20I%27d%20like%20to%20know%20more%20about%20drum%20classes" target="_blank" rel="noopener" class="btn-whatsapp">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91C21.95 6.46 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.4 1.3-1.93 1.38-.5.08-1.11.11-1.8-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.08.99-2.36.26-.28.57-.35.76-.35s.38 0 .55.01c.18.01.41-.07.64.49.24.58.81 2 .88 2.14.07.14.12.31.02.5-.09.19-.14.31-.28.48-.14.16-.29.36-.42.49-.14.13-.28.28-.12.55.16.28.72 1.19 1.55 1.93 1.06.95 1.96 1.24 2.24 1.38.28.14.44.12.6-.07.16-.19.68-.79.87-1.06.18-.28.36-.23.6-.14.24.09 1.55.73 1.81.86.27.14.44.2.51.31.07.12.07.68-.17 1.36z"/></svg>
         WhatsApp
+      </a>
+      <a href="https://www.instagram.com/onlinedrums.co.in" target="_blank" rel="noopener" class="btn-insta">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        Instagram
+      </a>
+      <a href="mailto:sumitsehrawatmusic@gmail.com?subject=Drum%20classes%20enquiry" class="btn-mail">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        Email
       </a>
       <a href="#metronome" class="btn-ghost">Practice with the Metronome</a>
     </div>
@@ -1875,12 +1915,17 @@ revealEls.forEach(el => io.observe(el));
 <script>
 /* ============================================================
    PRACTICE SHEETS
-   To add a sheet, add one line to the list below.
-   drive: a Google Drive share link (file must be "Anyone with the link").
-          Shows a View button (opens inside the page) + Download button.
-   file:  any other link, or a file embedded in the page.
+   Option 1 (automatic): put a Google API key in DRIVE_API_KEY below.
+     Every file in your Drive folder then shows up as a card.
+     Click opens it inside this page. New files appear on refresh.
+   Option 2 (manual): add lines to PRACTICE_SHEETS below.
+   Each card shows a thumbnail; clicking it opens the file on this page.
+   If DRIVE_API_KEY is empty and no sheets are listed, the plain Drive folder view is shown.
+   The Drive folder / files must be shared as "Anyone with the link" (Viewer).
    ============================================================ */
 (function(){
+  const DRIVE_API_KEY = '';   // <-- paste your Google API key between the quotes
+  const PRACTICE_FOLDER = 'https://drive.google.com/drive/folders/1k1fBtdaK7yfN-oc2RM8beC1Xs3rKDz5H';
   const PRACTICE_SHEETS = [
     // { title: "Basic 8-Beat Grooves", level: "Beginner", desc: "Rock grooves with counting.", drive: "https://drive.google.com/file/d/XXXX/view" },
   ];
@@ -1888,53 +1933,88 @@ revealEls.forEach(el => io.observe(el));
   const grid = document.getElementById('sheetsGrid');
   if(!grid) return;
   const driveId = v => { const m = String(v||'').match(/\/d\/([\w-]{10,})|[?&]id=([\w-]{10,})|^([\w-]{20,})$/); return m ? (m[1]||m[2]||m[3]) : null; };
-  PRACTICE_SHEETS.forEach(x=>{
-    const id = driveId(x.drive);
-    if(id){ x.preview = 'https://drive.google.com/file/d/'+id+'/preview'; x.file = 'https://drive.google.com/uc?export=download&id='+id; }
-    x.file = x.file || '#';
-  });
-  // Whole Google Drive folder, shown inside the page
-  const PRACTICE_FOLDER = 'https://drive.google.com/drive/folders/1k1fBtdaK7yfN-oc2RM8beC1Xs3rKDz5H';
-  const folderId = driveId(PRACTICE_FOLDER) || (PRACTICE_FOLDER.match(/folders\/([\w-]+)/)||[])[1];
+  const esc = t => String(t||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const svg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
+  const EYE  = svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
+  const DL   = svg('<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>');
+  const FULL = svg('<path d="M8 3H3v5M21 8V3h-5M3 16v5h5M16 21h5v-5"/>');
+  const DOC  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+
+  const folderId = (String(PRACTICE_FOLDER).match(/folders\/([\w-]+)/)||[])[1] || driveId(PRACTICE_FOLDER);
   const folderSrc = folderId ? 'https://drive.google.com/embeddedfolderview?id='+folderId+'#list' : '';
-  const FULL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M21 8V3h-5M3 16v5h5M16 21h5v-5"/></svg>';
   const folderHtml = folderSrc ? `<div class="folder-embed">
       <div class="folder-frame"><iframe src="${folderSrc}" title="Practice sheets" loading="lazy"></iframe></div>
       <div class="folder-bar"><button class="sheet-view folder-full" type="button">${FULL} Open full screen</button></div>
     </div>` : '';
-  const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-  const esc = t => String(t||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const DOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
-  const DL  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>';
 
-  if(!PRACTICE_SHEETS.length && folderHtml){ grid.innerHTML = folderHtml; return; }
-  if(!PRACTICE_SHEETS.length){
-    grid.innerHTML = '<div class="sheets-empty"><b>New sheets coming soon</b>Practice sheets will appear here. Check back after your next class.</div>';
-    return;
+  // Turn a Drive file into view/download links (handles Google Docs/Sheets/Slides too)
+  function fromDrive(id, mime){
+    const g = {'application/vnd.google-apps.document':'document','application/vnd.google-apps.spreadsheet':'spreadsheets','application/vnd.google-apps.presentation':'presentation'}[mime];
+    if(g){ const base='https://docs.google.com/'+g+'/d/'+id; return { thumb:'https://drive.google.com/thumbnail?id='+id+'&sz=w600', preview: base+'/preview', file: base+'/export?format=pdf' }; }
+    return { thumb:'https://drive.google.com/thumbnail?id='+id+'&sz=w600', preview:'https://drive.google.com/file/d/'+id+'/preview', file:'https://drive.google.com/uc?export=download&id='+id };
   }
-  grid.innerHTML = folderHtml + PRACTICE_SHEETS.map((x,i)=>`
+  const tagFor = m => !m ? '' : m==='application/pdf' ? 'PDF' : m.startsWith('image/') ? 'Image' : m.startsWith('audio/') ? 'Audio' : m.startsWith('video/') ? 'Video' : '';
+
+  let SHEETS = PRACTICE_SHEETS.map(x=>{
+    const id = driveId(x.drive);
+    return Object.assign({}, x, id ? fromDrive(id) : {}, {file: (id ? fromDrive(id).file : x.file) || '#'});
+  });
+
+  function render(extra){
+    if(!SHEETS.length){
+      grid.innerHTML = extra || '<div class="sheets-empty"><b>New sheets coming soon</b>Practice sheets will appear here. Check back after your next class.</div>';
+      return;
+    }
+    grid.innerHTML = (extra||'') + SHEETS.map((x,i)=>`
     <article class="sheet-card reveal d${Math.min(i%3,3)}">
-      <div class="sheet-top"><span class="sheet-icon">${DOC}</span>${x.level?`<span class="sheet-tag">${esc(x.level)}</span>`:''}</div>
-      <h3 class="sheet-title">${esc(x.title)}</h3>
+      ${x.thumb ? `<button class="sheet-thumb sheet-view" type="button" data-i="${i}" aria-label="Open ${esc(x.title)}">
+        <span class="sheet-icon">${DOC}</span>
+        <img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+        ${x.level?`<span class="sheet-tag thumb-tag">${esc(x.level)}</span>`:''}
+      </button>` : `<div class="sheet-top"><span class="sheet-icon">${DOC}</span>${x.level?`<span class="sheet-tag">${esc(x.level)}</span>`:''}</div>`}
+      <h3 class="sheet-title" data-i="${i}">${esc(x.title)}</h3>
       ${x.desc?`<p class="sheet-desc">${esc(x.desc)}</p>`:''}
       <div class="sheet-actions">
         ${x.preview?`<button class="sheet-view" type="button" data-i="${i}">${EYE} View</button>`:''}
         <a class="sheet-dl" href="${x.file.startsWith('data:')?'#':esc(x.file)}" data-i="${i}" target="_blank" rel="noopener">${DL} Download</a>
       </div>
     </article>`).join('');
+    requestAnimationFrame(()=>grid.querySelectorAll('.reveal').forEach(el=>el.classList.add('in')));
+  }
+
+  // Automatic mode: list the Drive folder with the API key
+  async function loadFolder(){
+    const q = encodeURIComponent("'"+folderId+"' in parents and trashed=false");
+    const url = 'https://www.googleapis.com/drive/v3/files?q='+q+'&orderBy=name&pageSize=100&fields=files(id,name,mimeType)&key='+encodeURIComponent(DRIVE_API_KEY);
+    const r = await fetch(url);
+    if(!r.ok) throw new Error('drive api '+r.status);
+    const data = await r.json();
+    return (data.files||[]).filter(f=>f.mimeType!=='application/vnd.google-apps.folder').map(f=>{
+      const l = fromDrive(f.id, f.mimeType);
+      return { title: f.name.replace(/\.[^.]+$/,''), level: tagFor(f.mimeType), thumb: l.thumb, preview: l.preview, file: l.file };
+    });
+  }
+
+  if(DRIVE_API_KEY && folderId){
+    grid.innerHTML = '<div class="sheets-empty">Loading practice sheets…</div>';
+    loadFolder().then(list=>{ SHEETS = SHEETS.concat(list); render(); })
+      .catch(()=>{ render(folderHtml); });   // if anything fails, show the plain folder view
+  } else {
+    render(SHEETS.length ? folderHtml : (folderHtml || ''));
+  }
 
   // In-page viewer
   const modal = document.getElementById('sheetModal'), frame = document.getElementById('sheetFrame');
   const mTitle = document.getElementById('sheetModalTitle'), mDl = document.getElementById('sheetModalDl');
-  function closeModal(){ modal.classList.remove('open'); frame.src = 'about:blank'; document.body.style.overflow=''; }
   const cover = modal.querySelector('.cover');
+  function closeModal(){ modal.classList.remove('open'); frame.src = 'about:blank'; document.body.style.overflow=''; }
   grid.addEventListener('click', (e)=>{
-    const v = e.target.closest('.sheet-view'); if(!v) return;
+    const v = e.target.closest('.sheet-view') || e.target.closest('.sheet-title'); if(!v) return;
     if(v.classList.contains('folder-full')){
       mTitle.textContent = 'Practice Sheets'; mDl.style.display = 'none'; cover.style.display = 'none'; frame.classList.add('dark'); frame.src = folderSrc;
       modal.classList.add('open'); document.body.style.overflow='hidden'; return;
     }
-    const x = PRACTICE_SHEETS[+v.dataset.i];
+    const x = SHEETS[+v.dataset.i];
     mDl.style.display = ''; cover.style.display = ''; frame.classList.remove('dark');
     mTitle.textContent = x.title; mDl.href = x.file; frame.src = x.preview;
     modal.classList.add('open'); document.body.style.overflow='hidden';
@@ -1943,10 +2023,10 @@ revealEls.forEach(el => io.observe(el));
   modal.addEventListener('click', e=>{ if(e.target===modal) closeModal(); });
   document.addEventListener('keydown', e=>{ if(e.key==='Escape' && modal.classList.contains('open')) closeModal(); });
 
-  // Embedded files: turn into a blob first (works on iPhone Safari too)
+  // Embedded (data:) files: turn into a blob first (works on iPhone Safari too)
   grid.addEventListener('click', async (e)=>{
     const a = e.target.closest('.sheet-dl'); if(!a) return;
-    const x = PRACTICE_SHEETS[+a.dataset.i];
+    const x = SHEETS[+a.dataset.i];
     if(!x || !x.file.startsWith('data:')) return;
     e.preventDefault();
     try{
@@ -1959,9 +2039,8 @@ revealEls.forEach(el => io.observe(el));
       setTimeout(()=>window.open(url,'_blank'), 400);
     }catch(err){ window.open(x.file,'_blank'); }
   });
-  // make new cards fade in like the rest of the page
-  requestAnimationFrame(()=>grid.querySelectorAll('.reveal').forEach(el=>el.classList.add('in')));
 })();
+
 </script>
 </body>
 </html>
