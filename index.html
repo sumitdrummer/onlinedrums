@@ -1365,10 +1365,24 @@
 <!-- ================= PRACTICE SHEETS ================= -->
 <section class="section-pad" id="sheets">
   <div class="container">
-    <span class="eyebrow reveal">Free Resources</span>
-    <h2 class="section-title reveal">Practice <span class="accent">Sheets</span></h2>
-    <p class="section-lede reveal d1">Download the sheets, set the metronome, and practice between classes.</p>
-    <div class="sheets-grid" id="sheetsGrid"></div>
+    <span class="eyebrow reveal">Free Resource</span>
+    <h2 class="section-title reveal">Drum Rudiments <span class="accent">Practice Sheet</span></h2>
+    <p class="section-lede reveal d1">Work through these eight essential rudiments, use the tempo checks, and build clean, controlled technique.</p>
+    <article class="sheet-card reveal" style="margin-top:32px;">
+      <div class="sheet-top">
+        <span class="sheet-icon" aria-hidden="true">📄</span>
+        <span class="sheet-tag">PDF · 2 PAGES</span>
+      </div>
+      <h3 class="sheet-title">Basic Drum Rudiments – Practice Sheet</h3>
+      <p class="sheet-desc">Single Stroke Roll, Double Stroke Roll, Paradiddle, Double Paradiddle, Flam, Flamacue, Drags and 4-Stroke Ruff.</p>
+      <div class="sheet-actions">
+        <a class="sheet-dl" href="Exercises.pdf" target="_blank" rel="noopener">View PDF</a>
+        <a class="sheet-dl" href="Exercises.pdf" download="Basic-Drum-Rudiments-Practice-Sheet.pdf">Download PDF</a>
+      </div>
+      <div style="margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;">
+        <iframe src="Exercises.pdf#view=FitH" title="Basic Drum Rudiments Practice Sheet" style="display:block;width:100%;height:clamp(520px,75vh,900px);border:0;" loading="lazy"></iframe>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -1904,143 +1918,6 @@ revealEls.forEach(el => io.observe(el));
 
 </script>
 
-<div class="sheet-modal" id="sheetModal" role="dialog" aria-modal="true" aria-label="Practice sheet viewer">
-  <div class="sheet-modal-bar">
-    <span class="sheet-modal-title" id="sheetModalTitle"></span>
-    <a class="sheet-dl" id="sheetModalDl" href="#" target="_blank" rel="noopener">Download</a>
-    <button class="sheet-close" id="sheetClose" aria-label="Close">&times;</button>
-  </div>
-  <div class="sheet-frame-wrap"><iframe id="sheetFrame" title="Practice sheet" allow="fullscreen"></iframe><div class="cover"></div></div>
-</div>
-<script>
-/* ============================================================
-   PRACTICE SHEETS
-   Option 1 (automatic): put a Google API key in DRIVE_API_KEY below.
-     Every file in your Drive folder then shows up as a card.
-     Click opens it inside this page. New files appear on refresh.
-   Option 2 (manual): add lines to PRACTICE_SHEETS below.
-   Each card shows a thumbnail; clicking it opens the file on this page.
-   If DRIVE_API_KEY is empty and no sheets are listed, the plain Drive folder view is shown.
-   The Drive folder / files must be shared as "Anyone with the link" (Viewer).
-   ============================================================ */
-(function(){
-  const DRIVE_API_KEY = '';   // <-- paste your Google API key between the quotes
-  const PRACTICE_FOLDER = 'https://drive.google.com/drive/folders/1k1fBtdaK7yfN-oc2RM8beC1Xs3rKDz5H';
-  const PRACTICE_SHEETS = [
-    // { title: "Basic 8-Beat Grooves", level: "Beginner", desc: "Rock grooves with counting.", drive: "https://drive.google.com/file/d/XXXX/view" },
-  ];
 
-  const grid = document.getElementById('sheetsGrid');
-  if(!grid) return;
-  const driveId = v => { const m = String(v||'').match(/\/d\/([\w-]{10,})|[?&]id=([\w-]{10,})|^([\w-]{20,})$/); return m ? (m[1]||m[2]||m[3]) : null; };
-  const esc = t => String(t||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const svg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
-  const EYE  = svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
-  const DL   = svg('<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>');
-  const FULL = svg('<path d="M8 3H3v5M21 8V3h-5M3 16v5h5M16 21h5v-5"/>');
-  const DOC  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
-
-  const folderId = (String(PRACTICE_FOLDER).match(/folders\/([\w-]+)/)||[])[1] || driveId(PRACTICE_FOLDER);
-  const folderSrc = folderId ? 'https://drive.google.com/embeddedfolderview?id='+folderId+'#list' : '';
-  const folderHtml = folderSrc ? `<div class="folder-embed">
-      <div class="folder-frame"><iframe src="${folderSrc}" title="Practice sheets" loading="lazy"></iframe></div>
-      <div class="folder-bar"><button class="sheet-view folder-full" type="button">${FULL} Open full screen</button></div>
-    </div>` : '';
-
-  // Turn a Drive file into view/download links (handles Google Docs/Sheets/Slides too)
-  function fromDrive(id, mime){
-    const g = {'application/vnd.google-apps.document':'document','application/vnd.google-apps.spreadsheet':'spreadsheets','application/vnd.google-apps.presentation':'presentation'}[mime];
-    if(g){ const base='https://docs.google.com/'+g+'/d/'+id; return { thumb:'https://drive.google.com/thumbnail?id='+id+'&sz=w600', preview: base+'/preview', file: base+'/export?format=pdf' }; }
-    return { thumb:'https://drive.google.com/thumbnail?id='+id+'&sz=w600', preview:'https://drive.google.com/file/d/'+id+'/preview', file:'https://drive.google.com/uc?export=download&id='+id };
-  }
-  const tagFor = m => !m ? '' : m==='application/pdf' ? 'PDF' : m.startsWith('image/') ? 'Image' : m.startsWith('audio/') ? 'Audio' : m.startsWith('video/') ? 'Video' : '';
-
-  let SHEETS = PRACTICE_SHEETS.map(x=>{
-    const id = driveId(x.drive);
-    return Object.assign({}, x, id ? fromDrive(id) : {}, {file: (id ? fromDrive(id).file : x.file) || '#'});
-  });
-
-  function render(extra){
-    if(!SHEETS.length){
-      grid.innerHTML = extra || '<div class="sheets-empty"><b>New sheets coming soon</b>Practice sheets will appear here. Check back after your next class.</div>';
-      return;
-    }
-    grid.innerHTML = (extra||'') + SHEETS.map((x,i)=>`
-    <article class="sheet-card reveal d${Math.min(i%3,3)}">
-      ${x.thumb ? `<button class="sheet-thumb sheet-view" type="button" data-i="${i}" aria-label="Open ${esc(x.title)}">
-        <span class="sheet-icon">${DOC}</span>
-        <img src="${esc(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
-        ${x.level?`<span class="sheet-tag thumb-tag">${esc(x.level)}</span>`:''}
-      </button>` : `<div class="sheet-top"><span class="sheet-icon">${DOC}</span>${x.level?`<span class="sheet-tag">${esc(x.level)}</span>`:''}</div>`}
-      <h3 class="sheet-title" data-i="${i}">${esc(x.title)}</h3>
-      ${x.desc?`<p class="sheet-desc">${esc(x.desc)}</p>`:''}
-      <div class="sheet-actions">
-        ${x.preview?`<button class="sheet-view" type="button" data-i="${i}">${EYE} View</button>`:''}
-        <a class="sheet-dl" href="${x.file.startsWith('data:')?'#':esc(x.file)}" data-i="${i}" target="_blank" rel="noopener">${DL} Download</a>
-      </div>
-    </article>`).join('');
-    requestAnimationFrame(()=>grid.querySelectorAll('.reveal').forEach(el=>el.classList.add('in')));
-  }
-
-  // Automatic mode: list the Drive folder with the API key
-  async function loadFolder(){
-    const q = encodeURIComponent("'"+folderId+"' in parents and trashed=false");
-    const url = 'https://www.googleapis.com/drive/v3/files?q='+q+'&orderBy=name&pageSize=100&fields=files(id,name,mimeType)&key='+encodeURIComponent(DRIVE_API_KEY);
-    const r = await fetch(url);
-    if(!r.ok) throw new Error('drive api '+r.status);
-    const data = await r.json();
-    return (data.files||[]).filter(f=>f.mimeType!=='application/vnd.google-apps.folder').map(f=>{
-      const l = fromDrive(f.id, f.mimeType);
-      return { title: f.name.replace(/\.[^.]+$/,''), level: tagFor(f.mimeType), thumb: l.thumb, preview: l.preview, file: l.file };
-    });
-  }
-
-  if(DRIVE_API_KEY && folderId){
-    grid.innerHTML = '<div class="sheets-empty">Loading practice sheets…</div>';
-    loadFolder().then(list=>{ SHEETS = SHEETS.concat(list); render(); })
-      .catch(()=>{ render(folderHtml); });   // if anything fails, show the plain folder view
-  } else {
-    render(SHEETS.length ? folderHtml : (folderHtml || ''));
-  }
-
-  // In-page viewer
-  const modal = document.getElementById('sheetModal'), frame = document.getElementById('sheetFrame');
-  const mTitle = document.getElementById('sheetModalTitle'), mDl = document.getElementById('sheetModalDl');
-  const cover = modal.querySelector('.cover');
-  function closeModal(){ modal.classList.remove('open'); frame.src = 'about:blank'; document.body.style.overflow=''; }
-  grid.addEventListener('click', (e)=>{
-    const v = e.target.closest('.sheet-view') || e.target.closest('.sheet-title'); if(!v) return;
-    if(v.classList.contains('folder-full')){
-      mTitle.textContent = 'Practice Sheets'; mDl.style.display = 'none'; cover.style.display = 'none'; frame.classList.add('dark'); frame.src = folderSrc;
-      modal.classList.add('open'); document.body.style.overflow='hidden'; return;
-    }
-    const x = SHEETS[+v.dataset.i];
-    mDl.style.display = ''; cover.style.display = ''; frame.classList.remove('dark');
-    mTitle.textContent = x.title; mDl.href = x.file; frame.src = x.preview;
-    modal.classList.add('open'); document.body.style.overflow='hidden';
-  });
-  document.getElementById('sheetClose').addEventListener('click', closeModal);
-  modal.addEventListener('click', e=>{ if(e.target===modal) closeModal(); });
-  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && modal.classList.contains('open')) closeModal(); });
-
-  // Embedded (data:) files: turn into a blob first (works on iPhone Safari too)
-  grid.addEventListener('click', async (e)=>{
-    const a = e.target.closest('.sheet-dl'); if(!a) return;
-    const x = SHEETS[+a.dataset.i];
-    if(!x || !x.file.startsWith('data:')) return;
-    e.preventDefault();
-    try{
-      const blob = await (await fetch(x.file)).blob();
-      const url = URL.createObjectURL(blob);
-      const ext = (blob.type.split('/')[1]||'pdf').replace('jpeg','jpg');
-      const l = document.createElement('a');
-      l.href = url; l.download = (x.title||'practice-sheet').replace(/[^\w\- ]+/g,'') + '.' + ext;
-      document.body.appendChild(l); l.click(); l.remove();
-      setTimeout(()=>window.open(url,'_blank'), 400);
-    }catch(err){ window.open(x.file,'_blank'); }
-  });
-})();
-
-</script>
 </body>
 </html>
