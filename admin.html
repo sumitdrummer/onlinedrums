@@ -248,12 +248,14 @@
       <div style="margin-top:36px;padding-top:26px;border-top:1px solid var(--line)">
         <h3>Manage Students</h3>
         <form id="studentForm">
+          <input type="hidden" id="studentId">
           <div class="admin-form">
             <div class="admin-field"><label for="studentName">Student name</label><input id="studentName" maxlength="80" required placeholder="e.g. Aarav"></div>
             <div class="admin-field"><label for="studentNote">Small line (optional)</label><input id="studentNote" maxlength="80" placeholder="e.g. Grade 2 · Rockschool"></div>
-            <div class="admin-field full"><label for="studentPhoto">Photo</label><input id="studentPhoto" type="file" accept="image/*"><small style="color:var(--paper-dim)">Choose any photo. It is cut into a square automatically.</small></div>
+            <div class="admin-field"><label for="studentOrder">Order on website (optional)</label><input id="studentOrder" type="number" min="0" max="9999" placeholder="e.g. 1"><small style="color:var(--paper-dim)">Smaller number shows first.</small></div>
+            <div class="admin-field full"><label for="studentPhoto">Photo</label><input id="studentPhoto" type="file" accept="image/*"><small style="color:var(--paper-dim)"><span id="studentPhotoHint">Choose any photo. It is cut into a square automatically.</span></small></div>
           </div>
-          <div class="admin-actions"><button class="btn-primary" id="studentSubmit" type="submit">Add student</button></div>
+          <div class="admin-actions"><button class="btn-primary" id="studentSubmit" type="submit">Add student</button><button class="admin-mini" id="studentCancel" type="button" hidden>Cancel edit</button></div>
           <div id="studentMessage" class="admin-message" role="status"></div>
         </form>
         <div id="adminStudentList" class="admin-list"></div>
@@ -421,56 +423,118 @@
     }catch(e){ return file; }
   }
 
-  async function loadAdminStudents(){
-    const {data, error} = await client.from('students').select('*').order('created_at', {ascending: false});
-    if(error){ adminStudentList.textContent = 'Unable to load students: ' + error.message; return; }
-    if(!data.length){ adminStudentList.innerHTML = '<div class="cloud-status">No students added yet.</div>'; return; }
-    adminStudentList.innerHTML = data.map(s => `<div class="admin-row"><div class="admin-row-main"><img class="admin-thumb" src="${escapeHTML(s.photo_url)}" alt=""><div><strong>${escapeHTML(s.name)}</strong><small>${escapeHTML(s.note || '')}</small></div></div><div class="admin-row-actions"><button class="admin-mini" type="button" data-sdelete="${s.id}" data-path="${escapeHTML(s.storage_path)}">Delete</button></div></div>`).join('');
+  const studentsById = {};
+  const studentSubmitBtn = document.getElementById('studentSubmit');
+  const studentCancelBtn = document.getElementById('studentCancel');
+  const studentPhotoHint = document.getElementById('studentPhotoHint');
+
+  function resetStudentForm(){
+    studentForm.reset();
+    document.getElementById('studentId').value = '';
+    studentSubmitBtn.textContent = 'Add student';
+    studentCancelBtn.hidden = true;
+    studentPhotoHint.textContent = 'Choose any photo. It is cut into a square automatically.';
   }
+
+  async function loadAdminStudents(){
+    const {data, error} = await client.from('students').select('*').order('sort_order', {ascending: true}).order('created_at', {ascending: false});
+    if(error){ adminStudentList.textContent = 'Unable to load students: ' + error.message; return; }
+    Object.keys(studentsById).forEach(k => delete studentsById[k]);
+    if(!data.length){ adminStudentList.innerHTML = '<div class="cloud-status">No students added yet.</div>'; return; }
+    data.forEach(s => { studentsById[s.id] = s; });
+    adminStudentList.innerHTML = data.map(s => `<div class="admin-row"><div class="admin-row-main"><img class="admin-thumb" src="${escapeHTML(s.photo_url)}" alt=""><div><strong>${escapeHTML(s.name)}</strong><small>${escapeHTML(s.note || '')}${s.published ? '' : ' · Hidden on website'}</small></div></div><div class="admin-row-actions"><button class="admin-mini" type="button" data-sedit="${s.id}">Edit</button><button class="admin-mini" type="button" data-stoggle="${s.id}">${s.published ? 'Hide' : 'Show'}</button><button class="admin-mini" type="button" data-sdelete="${s.id}" data-path="${escapeHTML(s.storage_path)}">Delete</button></div></div>`).join('');
+  }
+
+  studentCancelBtn.addEventListener('click', () => { resetStudentForm(); message(studentMessage, ''); });
 
   studentForm.addEventListener('submit', async e => {
     e.preventDefault();
     const {data: {session}} = await client.auth.getSession();
     if(!session){ message(studentMessage, 'Please sign in again.', true); return; }
+    const editId = document.getElementById('studentId').value;
     const file = document.getElementById('studentPhoto').files[0];
-    if(!file || !file.type.startsWith('image/')){ message(studentMessage, 'Please choose a photo (JPG, PNG or WebP).', true); return; }
-    if(file.size > 20 * 1024 * 1024){ message(studentMessage, 'Please choose a photo smaller than 20 MB.', true); return; }
-    const btn = document.getElementById('studentSubmit');
-    btn.disabled = true;
-    message(studentMessage, 'Uploading…');
+    const name = document.getElementById('studentName').value.trim();
+    const note = document.getElementById('studentNote').value.trim();
+    const orderRaw = document.getElementById('studentOrder').value.trim();
+    const sortOrder = orderRaw === '' ? 0 : Math.max(0, Math.min(9999, parseInt(orderRaw, 10) || 0));
+
+    if(!editId || file){
+      if(!file || !file.type.startsWith('image/')){ message(studentMessage, 'Please choose a photo (JPG, PNG or WebP).', true); return; }
+      if(file.size > 20 * 1024 * 1024){ message(studentMessage, 'Please choose a photo smaller than 20 MB.', true); return; }
+    }
+    if(!name){ message(studentMessage, 'Please enter the student name.', true); return; }
+
+    studentSubmitBtn.disabled = true;
     try{
-      const blob = await squareCrop(file);
-      const type = blob.type || 'image/jpeg';
-      const ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
-      const path = `students/${crypto.randomUUID()}.${ext}`;
-      const {error: upErr} = await client.storage.from(BUCKET).upload(path, blob, {cacheControl: '3600', upsert: false, contentType: type});
-      if(upErr) throw upErr;
-      const {data: pub} = client.storage.from(BUCKET).getPublicUrl(path);
-      const {error: insErr} = await client.from('students').insert({
-        name: document.getElementById('studentName').value.trim(),
-        note: document.getElementById('studentNote').value.trim(),
-        photo_url: pub.publicUrl,
-        storage_path: path,
-        published: true
-      });
-      if(insErr){ await client.storage.from(BUCKET).remove([path]); throw insErr; }
-      message(studentMessage, 'Student added.');
-      studentForm.reset();
+      let photoFields = null;
+      if(file){
+        message(studentMessage, 'Uploading photo…');
+        const blob = await squareCrop(file);
+        const type = blob.type || 'image/jpeg';
+        const ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
+        const path = `students/${crypto.randomUUID()}.${ext}`;
+        const {error: upErr} = await client.storage.from(BUCKET).upload(path, blob, {cacheControl: '3600', upsert: false, contentType: type});
+        if(upErr) throw upErr;
+        const {data: pub} = client.storage.from(BUCKET).getPublicUrl(path);
+        photoFields = {photo_url: pub.publicUrl, storage_path: path};
+      }
+
+      if(editId){
+        message(studentMessage, 'Saving changes…');
+        const oldPath = studentsById[editId] && studentsById[editId].storage_path;
+        const {error: updErr} = await client.from('students').update(Object.assign({name, note, sort_order: sortOrder}, photoFields || {})).eq('id', editId);
+        if(updErr){ if(photoFields) await client.storage.from(BUCKET).remove([photoFields.storage_path]); throw updErr; }
+        if(photoFields && oldPath) await client.storage.from(BUCKET).remove([oldPath]);
+        message(studentMessage, 'Student updated.');
+      }else{
+        const {error: insErr} = await client.from('students').insert(Object.assign({name, note, sort_order: sortOrder, published: true}, photoFields));
+        if(insErr){ await client.storage.from(BUCKET).remove([photoFields.storage_path]); throw insErr; }
+        message(studentMessage, 'Student added.');
+      }
+      resetStudentForm();
       await loadAdminStudents();
     }catch(err){
       message(studentMessage, err.message || 'Something went wrong.', true);
     }finally{
-      btn.disabled = false;
+      studentSubmitBtn.disabled = false;
     }
   });
 
   adminStudentList.addEventListener('click', async e => {
+    const edit = e.target.closest('[data-sedit]');
+    if(edit){
+      const s = studentsById[edit.dataset.sedit];
+      if(!s) return;
+      document.getElementById('studentId').value = s.id;
+      document.getElementById('studentName').value = s.name || '';
+      document.getElementById('studentNote').value = s.note || '';
+      document.getElementById('studentOrder').value = s.sort_order || 0;
+      document.getElementById('studentPhoto').value = '';
+      studentSubmitBtn.textContent = 'Save changes';
+      studentCancelBtn.hidden = false;
+      studentPhotoHint.textContent = 'Leave empty to keep the current photo, or choose a new one to replace it.';
+      message(studentMessage, 'Editing: ' + (s.name || ''));
+      studentForm.scrollIntoView({behavior: 'smooth', block: 'center'});
+      document.getElementById('studentName').focus();
+      return;
+    }
+    const tog = e.target.closest('[data-stoggle]');
+    if(tog){
+      const s = studentsById[tog.dataset.stoggle];
+      if(!s) return;
+      const {error} = await client.from('students').update({published: !s.published}).eq('id', s.id);
+      if(error){ message(studentMessage, error.message, true); return; }
+      message(studentMessage, s.published ? 'Student hidden from website.' : 'Student is now visible on website.');
+      await loadAdminStudents();
+      return;
+    }
     const del = e.target.closest('[data-sdelete]');
     if(!del) return;
     if(!confirm('Delete this student photo?')) return;
     const {error} = await client.from('students').delete().eq('id', del.dataset.sdelete);
     if(error){ message(studentMessage, error.message, true); return; }
     if(del.dataset.path) await client.storage.from(BUCKET).remove([del.dataset.path]);
+    if(document.getElementById('studentId').value === del.dataset.sdelete) resetStudentForm();
     message(studentMessage, 'Student deleted.');
     await loadAdminStudents();
   });
