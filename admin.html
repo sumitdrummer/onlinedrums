@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin &mdash; Online Drums Classes by Sumit</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+  :root{
+    --bg-0: #0a0908;
+    --bg-1: #0d0c0a;
+    --bg-2: #141210;
+    --bg-3: #1b1814;
+    --panel: #17140f;
+    --line: #332c1e;
+    --line-lo: #221e16;
+    --gold: #E8AC2E;
+    --gold-hi: #F2C955;
+    --gold-dim: #b98a24;
+    --paper: #F5F2ED;
+    --paper-dim: #cfc9bd;
+    --ease-snap: cubic-bezier(.34,1.56,.64,1);
+    --ease-soft: cubic-bezier(.4,0,.2,1);
+  }
+
+  *{ box-sizing: border-box; }
+  body{
+    margin: 0;
+    background: var(--bg-1);
+    color: var(--paper);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  a{ color: inherit; }
+  ::selection{ background: var(--gold); color: #17140d; }
+  :focus-visible{ outline: 2px solid var(--gold-hi); outline-offset: 3px; border-radius: 4px; }
+
+  .grain{
+    position: fixed; inset: 0;
+    z-index: 200;
+    pointer-events: none;
+    opacity: 0.035;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  nav{
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px clamp(16px, 5vw, 60px);
+    background: rgba(10,9,8,0.95);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 1px 0 var(--line);
+  }
+  .nav-logo{
+    display: flex; align-items: baseline; gap: 8px;
+    font-family: 'Anton', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.02em;
+    color: var(--paper);
+    text-decoration: none;
+  }
+  .nav-logo span{ color: var(--gold); }
+  .back-link{
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--paper-dim);
+    text-decoration: none;
+    border: 1px solid var(--line);
+    padding: 7px 14px;
+    border-radius: 999px;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+  .back-link:hover{ border-color: var(--gold); color: var(--gold-hi); }
+
+  main{
+    padding: 100px 0 64px;
+  }
+  .container{
+    width: min(850px, 92vw);
+    margin: 0 auto;
+  }
+  .eyebrow{
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+  .eyebrow::before{ content: ""; width: 22px; height: 1.5px; background: var(--gold); }
+  .section-title{
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(32px, 5.5vw, 52px);
+    text-transform: uppercase;
+    line-height: 1.02;
+    margin: 0 0 14px;
+    color: var(--paper);
+  }
+  .section-title .accent{
+    background: linear-gradient(135deg, var(--gold-hi), var(--gold) 60%, var(--gold-dim));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .section-lede{
+    font-size: 16px;
+    color: var(--paper-dim);
+    max-width: 560px;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .btn-primary{
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: linear-gradient(135deg, var(--gold-hi) 0%, var(--gold) 55%, var(--gold-dim) 100%);
+    color: #17140d;
+    font-weight: 800;
+    font-size: 15px;
+    padding: 14px 26px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.25s var(--ease-snap), box-shadow 0.25s var(--ease-soft);
+    box-shadow: 0 8px 20px -8px rgba(232,172,46,0.5);
+  }
+  .btn-primary:hover{ transform: translateY(-2px); box-shadow: 0 14px 32px -8px rgba(232,172,46,0.7); }
+  .btn-primary:disabled{ opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .admin-card{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: clamp(18px, 4vw, 30px);
+    margin-top: 24px;
+  }
+  .admin-card h3{ margin: 0 0 18px; color: var(--gold-hi); }
+  .admin-form{ display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .admin-field{ display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .admin-field.full{ grid-column: 1 / -1; }
+  .admin-field label{ font-size: 12px; color: var(--paper-dim); font-weight: 700; letter-spacing: .04em; }
+  .admin-field input, .admin-field textarea, .admin-field select{
+    width: 100%;
+    background: #0d0c0a;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 12px;
+    color: var(--paper);
+    font: inherit;
+    min-height: 44px;
+  }
+  .admin-field textarea{ min-height: 88px; resize: vertical; }
+  .admin-actions{ display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .admin-message{ font-size: 13px; color: var(--paper-dim); margin-top: 12px; min-height: 20px; }
+  .admin-list{ display: grid; gap: 10px; margin-top: 16px; }
+  .admin-row{
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    flex-wrap: wrap;
+  }
+  .admin-row strong{ display: block; font-size: 14px; }
+  .admin-row small{ color: var(--paper-dim); }
+  .admin-row-main{ display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .admin-thumb{ width: 46px; height: 46px; border-radius: 8px; object-fit: cover; flex: 0 0 auto; background: #0d0c0a; }
+  .admin-row-actions{ display: flex; gap: 8px; }
+  .admin-mini{
+    border: 1px solid var(--line);
+    background: #0d0c0a;
+    color: var(--paper);
+    border-radius: 7px;
+    padding: 7px 12px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+  }
+  .admin-mini:hover{ border-color: var(--gold); color: var(--gold); }
+  .cloud-status{
+    color: var(--paper-dim);
+    padding: 22px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  @media (max-width: 600px){
+    .admin-form{ grid-template-columns: 1fr; }
+    .admin-field.full{ grid-column: auto; }
+    .admin-row{ align-items: flex-start; }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="grain"></div>
+
+<nav>
+  <a href="index.html" class="nav-logo">DRUMS<span>BY SUMIT</span></a>
+  <a href="index.html" class="back-link">&larr; Back to Website</a>
+</nav>
+
+<main>
+  <div class="container">
+    <span class="eyebrow">Private area</span>
+    <h1 class="section-title">Practice <span class="accent">Admin</span></h1>
+    <p class="section-lede">Sign in to upload and manage practice PDFs, images, and student photos. Published items appear automatically on your main website.</p>
+
+    <div class="admin-card" id="adminLoginCard">
+      <h3>Admin Login</h3>
+      <form id="adminLoginForm" class="admin-form">
+        <div class="admin-field full"><label for="adminEmail">Email</label><input id="adminEmail" type="email" autocomplete="username" required></div>
+        <div class="admin-field full"><label for="adminPassword">Password</label><input id="adminPassword" type="password" autocomplete="current-password" required></div>
+        <div class="admin-field full"><button class="btn-primary" type="submit">Sign in</button></div>
+      </form>
+      <div id="loginMessage" class="admin-message" role="status"></div>
+    </div>
+
+    <div class="admin-card" id="adminManagerCard" hidden>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px">
+        <h3 style="margin:0">Manage Practice Resources</h3>
+        <button class="admin-mini" id="adminSignOut" type="button">Sign out</button>
+      </div>
+      <form id="resourceForm">
+        <input id="resourceId" type="hidden">
+        <div class="admin-form">
+          <div class="admin-field"><label for="resourceTitle">Title</label><input id="resourceTitle" maxlength="120" required placeholder="e.g. Grade 2 Rockschool Exercise"></div>
+          <div class="admin-field"><label for="resourceCategory">Category</label><select id="resourceCategory"><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Trinity Grades</option><option>Rockschool Grades</option><option>Rudiments</option><option>Other</option></select></div>
+          <div class="admin-field full"><label for="resourceDescription">Description</label><textarea id="resourceDescription" maxlength="500" placeholder="Short details about this exercise"></textarea></div>
+          <div class="admin-field full"><label for="resourceFile">PDF or image</label><input id="resourceFile" type="file" accept="application/pdf,image/*"><small style="color:var(--paper-dim)">PDF, JPG, PNG or WebP. Choose a file when adding a resource; for editing details, leave this empty.</small></div>
+        </div>
+        <div class="admin-actions">
+          <button class="btn-primary" id="resourceSubmit" type="submit">Upload &amp; publish</button>
+          <button class="admin-mini" id="resourceCancelEdit" type="button" hidden>Cancel edit</button>
+        </div>
+        <div id="uploadMessage" class="admin-message" role="status"></div>
+      </form>
+
+      <h3 style="margin-top:28px">Published and draft resources</h3>
+      <div id="adminResourceList" class="admin-list"></div>
+
+      <div style="margin-top:36px;padding-top:26px;border-top:1px solid var(--line)">
+        <h3>Manage Students</h3>
+        <form id="studentForm">
+          <div class="admin-form">
+            <div class="admin-field"><label for="studentName">Student name</label><input id="studentName" maxlength="80" required placeholder="e.g. Aarav"></div>
+            <div class="admin-field"><label for="studentNote">Small line (optional)</label><input id="studentNote" maxlength="80" placeholder="e.g. Grade 2 · Rockschool"></div>
+            <div class="admin-field full"><label for="studentPhoto">Photo</label><input id="studentPhoto" type="file" accept="image/*"><small style="color:var(--paper-dim)">Choose any photo. It is cut into a square automatically.</small></div>
+          </div>
+          <div class="admin-actions"><button class="btn-primary" id="studentSubmit" type="submit">Add student</button></div>
+          <div id="studentMessage" class="admin-message" role="status"></div>
+        </form>
+        <div id="adminStudentList" class="admin-list"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+"use strict";
+(function(){
+  const SUPABASE_URL = 'https://imehuukqfbqsuiehezat.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_owAuQfrkTxuBB6YjPRcdyA_Ee7Cg2aq';
+  const BUCKET = 'practice-files';
+  const configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR_') && !SUPABASE_ANON_KEY.includes('YOUR_');
+
+  const loginCard = document.getElementById('adminLoginCard');
+  const managerCard = document.getElementById('adminManagerCard');
+  const loginForm = document.getElementById('adminLoginForm');
+  const loginMessage = document.getElementById('loginMessage');
+  const resourceForm = document.getElementById('resourceForm');
+  const uploadMessage = document.getElementById('uploadMessage');
+  const adminList = document.getElementById('adminResourceList');
+  const resourceId = document.getElementById('resourceId');
+  const fileInput = document.getElementById('resourceFile');
+  const studentForm = document.getElementById('studentForm');
+  const studentMessage = document.getElementById('studentMessage');
+  const adminStudentList = document.getElementById('adminStudentList');
+
+  if(!window.supabase) return;
+  const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  function message(el, text, isError = false){
+    if(el){ el.textContent = text; el.style.color = isError ? '#e59a82' : 'var(--paper-dim)'; }
+  }
+
+  if(!configured){
+    message(loginMessage, 'Admin login will be available after Supabase is configured.');
+    loginForm.addEventListener('submit', e => { e.preventDefault(); message(loginMessage, 'Please complete the Supabase setup first.', true); });
+    return;
+  }
+
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  function showAuthState(session){
+    const signedIn = !!session;
+    loginCard.hidden = signedIn;
+    managerCard.hidden = !signedIn;
+    if(signedIn){
+      loadAdminResources();
+      loadAdminStudents();
+    }
+  }
+
+  async function loadAdminResources(){
+    const {data, error} = await client.from('practice_resources').select('*').order('created_at', {ascending: false});
+    if(error){ adminList.textContent = 'Unable to load resources: ' + error.message; return; }
+    if(!data.length){ adminList.innerHTML = '<div class="cloud-status">No uploads yet.</div>'; return; }
+    adminList.innerHTML = data.map(item => `<div class="admin-row"><div><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.category)} · ${item.published ? 'Published' : 'Draft'}</small></div><div class="admin-row-actions"><button class="admin-mini" type="button" data-edit="${item.id}">Edit</button><button class="admin-mini" type="button" data-delete="${item.id}" data-path="${escapeHTML(item.storage_path)}">Delete</button></div></div>`).join('');
+  }
+
+  function resetForm(){
+    resourceForm.reset();
+    resourceId.value = '';
+    document.getElementById('resourceSubmit').textContent = 'Upload & publish';
+    document.getElementById('resourceCancelEdit').hidden = true;
+  }
+
+  loginForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    message(loginMessage, 'Signing in…');
+    const {error} = await client.auth.signInWithPassword({
+      email: document.getElementById('adminEmail').value.trim(),
+      password: document.getElementById('adminPassword').value
+    });
+    message(loginMessage, error ? error.message : 'Signed in.', !!error);
+  });
+
+  document.getElementById('adminSignOut').addEventListener('click', async () => {
+    await client.auth.signOut();
+    resetForm();
+  });
+
+  document.getElementById('resourceCancelEdit').addEventListener('click', resetForm);
+
+  resourceForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const {data: {session}} = await client.auth.getSession();
+    if(!session){ message(uploadMessage, 'Please sign in again.', true); return; }
+    const id = resourceId.value;
+    const file = fileInput.files[0];
+    if(!id && !file){ message(uploadMessage, 'Choose a PDF or image to upload.', true); return; }
+    if(file && !(file.type === 'application/pdf' || file.type.startsWith('image/'))){ message(uploadMessage, 'Only PDF and image files are allowed.', true); return; }
+    if(file && file.size > 20 * 1024 * 1024){ message(uploadMessage, 'Please upload files smaller than 20 MB.', true); return; }
+    const submit = document.getElementById('resourceSubmit');
+    submit.disabled = true;
+    message(uploadMessage, 'Uploading…');
+    try{
+      const payload = {
+        title: document.getElementById('resourceTitle').value.trim(),
+        description: document.getElementById('resourceDescription').value.trim(),
+        category: document.getElementById('resourceCategory').value,
+        published: true
+      };
+      if(file){
+        const safeName = file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g, '-').slice(-100);
+        const path = `${crypto.randomUUID()}-${safeName}`;
+        const {error: uploadError} = await client.storage.from(BUCKET).upload(path, file, {cacheControl: '3600', upsert: false, contentType: file.type});
+        if(uploadError) throw uploadError;
+        const {data: publicData} = client.storage.from(BUCKET).getPublicUrl(path);
+        payload.file_url = publicData.publicUrl;
+        payload.storage_path = path;
+        payload.file_type = file.type;
+      }
+      let result;
+      if(id) result = await client.from('practice_resources').update(payload).eq('id', id);
+      else result = await client.from('practice_resources').insert(payload);
+      if(result.error) throw result.error;
+      message(uploadMessage, id ? 'Resource updated.' : 'Resource uploaded and published.');
+      resetForm();
+      await loadAdminResources();
+    }catch(err){
+      message(uploadMessage, err.message || 'Something went wrong.', true);
+    }finally{
+      submit.disabled = false;
+    }
+  });
+
+  adminList.addEventListener('click', async e => {
+    const edit = e.target.closest('[data-edit]');
+    const del = e.target.closest('[data-delete]');
+    if(edit){
+      const {data, error} = await client.from('practice_resources').select('*').eq('id', edit.dataset.edit).single();
+      if(error){ message(uploadMessage, error.message, true); return; }
+      resourceId.value = data.id;
+      document.getElementById('resourceTitle').value = data.title;
+      document.getElementById('resourceDescription').value = data.description || '';
+      document.getElementById('resourceCategory').value = data.category;
+      document.getElementById('resourceSubmit').textContent = 'Save changes';
+      document.getElementById('resourceCancelEdit').hidden = false;
+      message(uploadMessage, 'Editing details. Select a new file only if you want to upload a replacement file.');
+    }
+    if(del){
+      if(!confirm('Delete this practice resource?')) return;
+      const id = del.dataset.delete, path = del.dataset.path;
+      const {error} = await client.from('practice_resources').delete().eq('id', id);
+      if(error){ message(uploadMessage, error.message, true); return; }
+      if(path) await client.storage.from(BUCKET).remove([path]);
+      message(uploadMessage, 'Resource deleted.');
+      await loadAdminResources();
+    }
+  });
+
+  async function squareCrop(file, size = 800){
+    try{
+      const bmp = await createImageBitmap(file);
+      const side = Math.min(bmp.width, bmp.height);
+      const sx = (bmp.width - side) / 2;
+      const sy = (bmp.height - side) * 0.3;
+      const out = Math.min(size, side);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = out;
+      canvas.getContext('2d').drawImage(bmp, sx, sy, side, side, 0, 0, out, out);
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.88));
+      return blob || file;
+    }catch(e){ return file; }
+  }
+
+  async function loadAdminStudents(){
+    const {data, error} = await client.from('students').select('*').order('created_at', {ascending: false});
+    if(error){ adminStudentList.textContent = 'Unable to load students: ' + error.message; return; }
+    if(!data.length){ adminStudentList.innerHTML = '<div class="cloud-status">No students added yet.</div>'; return; }
+    adminStudentList.innerHTML = data.map(s => `<div class="admin-row"><div class="admin-row-main"><img class="admin-thumb" src="${escapeHTML(s.photo_url)}" alt=""><div><strong>${escapeHTML(s.name)}</strong><small>${escapeHTML(s.note || '')}</small></div></div><div class="admin-row-actions"><button class="admin-mini" type="button" data-sdelete="${s.id}" data-path="${escapeHTML(s.storage_path)}">Delete</button></div></div>`).join('');
+  }
+
+  studentForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const {data: {session}} = await client.auth.getSession();
+    if(!session){ message(studentMessage, 'Please sign in again.', true); return; }
+    const file = document.getElementById('studentPhoto').files[0];
+    if(!file || !file.type.startsWith('image/')){ message(studentMessage, 'Please choose a photo (JPG, PNG or WebP).', true); return; }
+    if(file.size > 20 * 1024 * 1024){ message(studentMessage, 'Please choose a photo smaller than 20 MB.', true); return; }
+    const btn = document.getElementById('studentSubmit');
+    btn.disabled = true;
+    message(studentMessage, 'Uploading…');
+    try{
+      const blob = await squareCrop(file);
+      const type = blob.type || 'image/jpeg';
+      const ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
+      const path = `students/${crypto.randomUUID()}.${ext}`;
+      const {error: upErr} = await client.storage.from(BUCKET).upload(path, blob, {cacheControl: '3600', upsert: false, contentType: type});
+      if(upErr) throw upErr;
+      const {data: pub} = client.storage.from(BUCKET).getPublicUrl(path);
+      const {error: insErr} = await client.from('students').insert({
+        name: document.getElementById('studentName').value.trim(),
+        note: document.getElementById('studentNote').value.trim(),
+        photo_url: pub.publicUrl,
+        storage_path: path,
+        published: true
+      });
+      if(insErr){ await client.storage.from(BUCKET).remove([path]); throw insErr; }
+      message(studentMessage, 'Student added.');
+      studentForm.reset();
+      await loadAdminStudents();
+    }catch(err){
+      message(studentMessage, err.message || 'Something went wrong.', true);
+    }finally{
+      btn.disabled = false;
+    }
+  });
+
+  adminStudentList.addEventListener('click', async e => {
+    const del = e.target.closest('[data-sdelete]');
+    if(!del) return;
+    if(!confirm('Delete this student photo?')) return;
+    const {error} = await client.from('students').delete().eq('id', del.dataset.sdelete);
+    if(error){ message(studentMessage, error.message, true); return; }
+    if(del.dataset.path) await client.storage.from(BUCKET).remove([del.dataset.path]);
+    message(studentMessage, 'Student deleted.');
+    await loadAdminStudents();
+  });
+
+  client.auth.getSession().then(({data}) => showAuthState(data.session));
+  client.auth.onAuthStateChange((_event, session) => showAuthState(session));
+})();
+</script>
+</body>
+</html>
