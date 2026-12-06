@@ -992,6 +992,17 @@
 
 
 <style>
+  /* My Students */
+  .students-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:18px;margin-top:32px}
+  .student-card{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:center;transition:transform .25s ease,border-color .25s ease}
+  .student-card:hover{transform:translateY(-4px);border-color:var(--gold)}
+  .student-photo{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#0d0c0a}
+  .student-info{padding:12px 10px 15px}
+  .student-info h4{margin:0;font-size:15px;line-height:1.3;color:var(--paper)}
+  .student-info p{margin:5px 0 0;font-size:12px;line-height:1.4;color:var(--gold-hi)}
+  .admin-thumb{width:46px;height:46px;border-radius:8px;object-fit:cover;flex:0 0 auto;background:#0d0c0a}
+  .admin-row-main{display:flex;align-items:center;gap:12px;min-width:0}
+  @media(max-width:520px){.students-grid{grid-template-columns:repeat(2,1fr);gap:12px}}
   /* Cloud practice library + private admin panel */
   .cloud-library{margin-top:34px}
   .cloud-library-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
@@ -1042,6 +1053,7 @@
     <li><a href="#learn" data-page-link="learn">Learn</a></li>
     <li><a href="#metronome" data-page-link="metronome">Metronome</a></li>
     <li><a href="#sheets" data-page-link="sheets">Practice</a></li>
+    <li><a href="#students" data-page-link="students">Students</a></li>
     <li><a href="#contact" data-page-link="contact">Contact</a></li>
   </ul>
   <a href="tel:8447778175" class="nav-cta">Call 8447778175</a>
@@ -1458,6 +1470,18 @@
   </div>
 </section>
 
+<!-- ================= MY STUDENTS ================= -->
+<section class="section-pad" id="students" data-page-view="students">
+  <div class="container">
+    <span class="eyebrow reveal">Our Pride</span>
+    <h2 class="section-title reveal">My <span class="accent">Students</span></h2>
+    <p class="section-lede reveal d1">Meet some of the talented drummers I have the joy of teaching.</p>
+    <div id="studentsGrid" class="students-grid" aria-live="polite">
+      <div class="cloud-status">Student photos will appear here soon.</div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= ADMIN PANEL ================= -->
 <section class="section-pad" id="admin" data-page-view="admin">
   <div class="container admin-wrap">
@@ -1490,6 +1514,19 @@
       </form>
       <h3 style="margin-top:28px">Published and draft resources</h3>
       <div id="adminResourceList" class="admin-list"></div>
+      <div style="margin-top:36px;padding-top:26px;border-top:1px solid var(--line)">
+        <h3>Manage Students</h3>
+        <form id="studentForm">
+          <div class="admin-form">
+            <div class="admin-field"><label for="studentName">Student name</label><input id="studentName" maxlength="80" required placeholder="e.g. Aarav"></div>
+            <div class="admin-field"><label for="studentNote">Small line (optional)</label><input id="studentNote" maxlength="80" placeholder="e.g. Grade 2 · Rockschool"></div>
+            <div class="admin-field full"><label for="studentPhoto">Photo</label><input id="studentPhoto" type="file" accept="image/*"><small style="color:var(--paper-dim)">Choose any photo. It is cut into a square automatically.</small></div>
+          </div>
+          <div class="admin-actions"><button class="btn-primary" id="studentSubmit" type="submit">Add student</button></div>
+          <div id="studentMessage" class="admin-message" role="status"></div>
+        </form>
+        <div id="adminStudentList" class="admin-list"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -2086,7 +2123,7 @@ revealEls.forEach(el => io.observe(el));
     const signedIn=!!session;
     loginCard.hidden=signedIn;
     managerCard.hidden=!signedIn;
-    if(signedIn) loadAdminResources();
+    if(signedIn){ loadAdminResources(); if(typeof loadAdminStudents==='function') loadAdminStudents(); }
   }
   async function fetchPublished(){
     if(!configured) return;
@@ -2165,9 +2202,78 @@ revealEls.forEach(el => io.observe(el));
     }
   });
 
+
+  /* ---------- My Students (square photos) ---------- */
+  const studentsGrid = document.getElementById('studentsGrid');
+  const studentForm = document.getElementById('studentForm');
+  const studentMessage = document.getElementById('studentMessage');
+  const adminStudentList = document.getElementById('adminStudentList');
+  async function squareCrop(file,size=800){
+    try{
+      const bmp = await createImageBitmap(file);
+      const side = Math.min(bmp.width,bmp.height);
+      const sx = (bmp.width-side)/2;
+      const sy = (bmp.height-side)*0.3; /* keep faces: crop a little higher than centre */
+      const out = Math.min(size,side);
+      const canvas = document.createElement('canvas'); canvas.width = canvas.height = out;
+      canvas.getContext('2d').drawImage(bmp,sx,sy,side,side,0,0,out,out);
+      const blob = await new Promise(res=>canvas.toBlob(res,'image/jpeg',0.88));
+      return blob || file;
+    }catch(e){ return file; }
+  }
+  async function fetchStudents(){
+    if(!studentsGrid) return;
+    const {data,error}=await client.from('students').select('id,name,note,photo_url').eq('published',true).order('sort_order',{ascending:true}).order('created_at',{ascending:true});
+    if(error||!data||!data.length){studentsGrid.innerHTML='<div class="cloud-status">Student photos will appear here soon.</div>';return;}
+    studentsGrid.innerHTML=data.map(s=>`<figure class="student-card"><img class="student-photo" src="${escapeHTML(s.photo_url)}" alt="${escapeHTML(s.name)}" width="400" height="400" loading="lazy"><figcaption class="student-info"><h4>${escapeHTML(s.name)}</h4>${s.note?`<p>${escapeHTML(s.note)}</p>`:''}</figcaption></figure>`).join('');
+  }
+  async function loadAdminStudents(){
+    if(!adminStudentList) return;
+    const {data,error}=await client.from('students').select('*').order('created_at',{ascending:false});
+    if(error){adminStudentList.textContent='Unable to load students: '+error.message;return;}
+    if(!data.length){adminStudentList.innerHTML='<div class="cloud-status">No students added yet.</div>';return;}
+    adminStudentList.innerHTML=data.map(s=>`<div class="admin-row"><div class="admin-row-main"><img class="admin-thumb" src="${escapeHTML(s.photo_url)}" alt=""><div><strong>${escapeHTML(s.name)}</strong><small>${escapeHTML(s.note||'')}</small></div></div><div class="admin-row-actions"><button class="admin-mini" type="button" data-sdelete="${s.id}" data-path="${escapeHTML(s.storage_path)}">Delete</button></div></div>`).join('');
+  }
+  if(studentForm){
+    studentForm.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const {data:{session}}=await client.auth.getSession();
+      if(!session){message(studentMessage,'Please sign in again.',true);return;}
+      const file=document.getElementById('studentPhoto').files[0];
+      if(!file||!file.type.startsWith('image/')){message(studentMessage,'Please choose a photo (JPG, PNG or WebP).',true);return;}
+      if(file.size>20*1024*1024){message(studentMessage,'Please choose a photo smaller than 20 MB.',true);return;}
+      const btn=document.getElementById('studentSubmit');btn.disabled=true;message(studentMessage,'Uploading…');
+      try{
+        const blob=await squareCrop(file);
+        const type=blob.type||'image/jpeg';
+        const ext=type==='image/png'?'png':type==='image/webp'?'webp':'jpg';
+        const path=`students/${crypto.randomUUID()}.${ext}`;
+        const {error:upErr}=await client.storage.from(BUCKET).upload(path,blob,{cacheControl:'3600',upsert:false,contentType:type});
+        if(upErr) throw upErr;
+        const {data:pub}=client.storage.from(BUCKET).getPublicUrl(path);
+        const {error:insErr}=await client.from('students').insert({name:document.getElementById('studentName').value.trim(),note:document.getElementById('studentNote').value.trim(),photo_url:pub.publicUrl,storage_path:path,published:true});
+        if(insErr){await client.storage.from(BUCKET).remove([path]);throw insErr;}
+        message(studentMessage,'Student added.');studentForm.reset();await loadAdminStudents();await fetchStudents();
+      }catch(err){message(studentMessage,err.message||'Something went wrong.',true);}
+      finally{btn.disabled=false;}
+    });
+  }
+  if(adminStudentList){
+    adminStudentList.addEventListener('click',async e=>{
+      const del=e.target.closest('[data-sdelete]');
+      if(!del) return;
+      if(!confirm('Delete this student photo?')) return;
+      const {error}=await client.from('students').delete().eq('id',del.dataset.sdelete);
+      if(error){message(studentMessage,error.message,true);return;}
+      if(del.dataset.path) await client.storage.from(BUCKET).remove([del.dataset.path]);
+      message(studentMessage,'Student deleted.');await loadAdminStudents();await fetchStudents();
+    });
+  }
+
   client.auth.getSession().then(({data})=>showAuthState(data.session));
   client.auth.onAuthStateChange((_event,session)=>showAuthState(session));
   fetchPublished();
+  fetchStudents();
 })();
 
 </script>
