@@ -987,7 +987,25 @@
     .nav-burger,.mobile-menu{ display:none !important; }
   }
   /* Give every view room below the fixed navigation. */
-  [data-page-view].page-active:first-of-type{ scroll-margin-top:90px; }
+  [data-page-view].page-active{
+    scroll-margin-top: 100px;
+  }
+  .section-pad[data-page-view].page-active,
+  .contact[data-page-view].page-active{
+    padding-top: 96px;
+  }
+  @media (max-width: 859px){
+    [data-page-view].page-active{
+      scroll-margin-top: 120px;
+    }
+    .section-pad[data-page-view].page-active,
+    .contact[data-page-view].page-active{
+      padding-top: 118px;
+    }
+    .hero[data-page-view].page-active{
+      padding-top: 110px;
+    }
+  }
 </style>
 
 
@@ -1056,6 +1074,7 @@
     <li><a href="#sheets" data-page-link="sheets">Practice</a></li>
     <li><a href="#students" data-page-link="students">Students</a></li>
     <li><a href="#contact" data-page-link="contact">Contact</a></li>
+    <li><a href="#admin" data-page-link="admin">Admin Login</a></li>
   </ul>
   <a href="tel:8447778175" class="nav-cta">Call 8447778175</a>
   <button class="nav-burger" id="burgerBtn" aria-label="Open menu">
@@ -1458,7 +1477,6 @@
       <div id="cloudResources" class="cloud-library-grid" aria-live="polite">
         <div class="cloud-status">Practice resources will appear here once cloud storage is connected.</div>
       </div>
-      <a href="#admin" class="admin-entry" data-page-link="admin">Admin login</a>
     </div>
   </div>
 </section>
