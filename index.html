@@ -1426,31 +1426,10 @@
 <section class="section-pad" id="sheets" data-page-view="sheets">
   <div class="container">
     <span class="eyebrow reveal">Free Resource</span>
-    <h2 class="section-title reveal">Drum Rudiments <span class="accent">Practice Sheet</span></h2>
-    <p class="section-lede reveal d1">Work through these eight essential rudiments, use the tempo checks, and build clean, controlled technique.</p>
-    <article class="sheet-card reveal" style="margin-top:32px;">
-      <div class="sheet-top">
-        <span class="sheet-icon" aria-hidden="true">📄</span>
-        <span class="sheet-tag">PDF · 2 PAGES</span>
-      </div>
-      <h3 class="sheet-title">Basic Drum Rudiments – Practice Sheet</h3>
-      <p class="sheet-desc">Single Stroke Roll, Double Stroke Roll, Paradiddle, Double Paradiddle, Flam, Flamacue, Drags and 4-Stroke Ruff.</p>
-      <div class="sheet-actions">
-        <a class="sheet-dl" href="Exercises.pdf" target="_blank" rel="noopener">View PDF</a>
-        <a class="sheet-dl" href="Exercises.pdf" download="Basic-Drum-Rudiments-Practice-Sheet.pdf">Download PDF</a>
-      </div>
-      <div style="margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;">
-        <iframe src="Exercises.pdf#view=FitH" title="Basic Drum Rudiments Practice Sheet" style="display:block;width:100%;height:clamp(520px,75vh,900px);border:0;" loading="lazy"></iframe>
-      </div>
-    </article>
+    <h2 class="section-title reveal">Practice <span class="accent">Library</span></h2>
+    <p class="section-lede reveal d1">Practice sheets and exercises to build clean, controlled technique. New material is added regularly.</p>
 
-    <div class="cloud-library">
-      <div class="cloud-library-head">
-        <div>
-          <span class="eyebrow">More resources</span>
-          <h3>Practice Library</h3>
-        </div>
-      </div>
+    <div class="cloud-library" style="margin-top:32px;">
       <div id="cloudResources" class="cloud-library-grid" aria-live="polite">
         <div class="cloud-status">Practice resources will appear here once cloud storage is connected.</div>
       </div>
@@ -2059,8 +2038,8 @@ revealEls.forEach(el => io.observe(el));
     if(!items.length){resourceGrid.innerHTML='<div class="cloud-status">New practice exercises will appear here soon.</div>';return;}
     resourceGrid.innerHTML=items.map(item=>{
       const isImage=(item.file_type||'').startsWith('image/');
-      const preview=isImage?`<img src="${escapeHTML(item.file_url)}" alt="${escapeHTML(item.title)}" loading="lazy">`:'📄';
-      return `<article class="cloud-resource"><div class="cloud-resource-preview">${preview}</div><span class="sheet-tag">${escapeHTML(item.category)} · ${isImage?'IMAGE':'PDF'}</span><h4>${escapeHTML(item.title)}</h4><p>${escapeHTML(item.description||'')}</p><div class="cloud-resource-actions"><a class="sheet-dl" href="${escapeHTML(item.file_url)}" target="_blank" rel="noopener">${isImage?'View image':'View PDF'}</a><a class="sheet-view" href="${escapeHTML(item.file_url)}" download>Download</a></div></article>`;
+      const preview=isImage?`<div class="cloud-resource-preview"><img src="${escapeHTML(item.file_url)}" alt="${escapeHTML(item.title)}" loading="lazy"></div>`:'';
+      return `<article class="cloud-resource">${preview}<span class="sheet-tag">${escapeHTML(item.category)} · ${isImage?'IMAGE':'PDF'}</span><h4>${escapeHTML(item.title)}</h4><p>${escapeHTML(item.description||'')}</p><div class="cloud-resource-actions"><a class="sheet-dl" href="${escapeHTML(item.file_url)}" target="_blank" rel="noopener">${isImage?'View image':'View PDF'}</a><a class="sheet-view" href="${escapeHTML(item.file_url)}" download>Download</a></div></article>`;
     }).join('');
   }
 
