@@ -5,7 +5,7 @@
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <title>Portable Virtual Drums &amp; Piano | Drums by Sumit</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Bricolage+Grotesque:wght@500;700;800&amp;display=swap" rel="stylesheet"/>
 <style>
 :root{--bg:#0d0c0a;--panel:#17140f;--panel-hi:#211c14;--brass:#E8AC2E;--brass-hi:#F2C955;--shell:#8f2924;--text:#F5F2ED;--muted:#aaa295;--line:#332c1e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -41,10 +41,48 @@ p.sub{color:var(--muted);margin:0 0 20px;max-width:60ch;line-height:1.5}
 .hint{color:var(--muted);font-size:.85rem;margin:14px 2px 0;line-height:1.5}
 @media (prefers-reduced-motion:reduce){.pad.hit{animation:none}}
 </style>
+<style>
+/* Site navigation (same as the other pages) */
+:root{--gold:#E8AC2E;--gold-hi:#F2C955;--paper:#F5F2ED;--paper-dim:#cfc9bd}
+body{padding-top:calc(env(safe-area-inset-top) + 64px)}
+nav#nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:12px clamp(20px,5vw,60px);background:rgba(10,9,8,.88);box-shadow:0 1px 0 var(--line)}
+.nav-logo{display:flex;align-items:baseline;gap:8px;font-family:'Anton',sans-serif;font-size:20px;letter-spacing:.02em;color:var(--paper);text-decoration:none}
+.nav-logo span{color:var(--gold)}
+.nav-links{display:flex;gap:clamp(14px,3vw,32px);list-style:none;margin:0;padding:0;font-size:14px;font-weight:600}
+.nav-links a{text-decoration:none;color:var(--paper-dim);position:relative;padding-bottom:3px;transition:color .2s ease}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:0;width:0;height:2px;background:var(--gold);transition:width .25s ease}
+.nav-links a:hover{color:var(--paper)}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
+.nav-links a.active{color:var(--gold-hi)}
+.nav-cta{display:none}
+@media (min-width:720px){.nav-cta{display:inline-flex;align-items:center;background:var(--gold);color:#17140d;font-weight:800;font-size:13px;padding:9px 16px;border-radius:999px;text-decoration:none}.nav-cta:hover{background:var(--gold-hi)}}
+@media (max-width:859px){
+nav#nav{flex-wrap:wrap;gap:8px 12px;padding:10px 14px 8px;background:rgba(10,9,8,.96)}
+.nav-logo{font-size:17px;white-space:nowrap}
+.nav-links{order:3;width:100%;gap:18px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:3px 2px 7px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{display:inline-block;font-size:12px;padding:5px 0}
+.nav-cta{display:none!important}
+body{padding-top:calc(env(safe-area-inset-top) + 96px)}
+}
+</style>
 </head>
 <body>
+<nav id="nav">
+<a class="nav-logo" href="index.html">DRUMS<span>BY SUMIT</span></a>
+<ul aria-label="Main navigation" class="nav-links">
+<li><a href="index.html">Home</a></li>
+<li><a href="about.html">About</a></li>
+<li><a href="learn.html">Learn</a></li>
+<li><a href="metronome.html">Metronome</a></li>
+<li><a href="practice.html">Practice</a></li>
+<li><a aria-current="page" class="active" href="virtual-drums-piano.html">Virtual Instruments</a></li>
+<li><a href="students.html">Students</a></li>
+<li><a href="contact.html">Contact</a></li>
+</ul>
+<a class="nav-cta" href="mailto:sumitsehrawatmusic@gmail.com?subject=Drum%20classes%20enquiry">Email Me</a>
+</nav>
 <div class="wrap">
-<a class="back" href="index.html">← Back to Drums by Sumit</a>
 <h1>Virtual drums &amp; piano</h1>
 <p class="sub">A virtual kit for your practice sessions. Tap the drums or keys, or use your computer keyboard. Headphones recommended.</p>
 <div class="tabs" role="tablist">
