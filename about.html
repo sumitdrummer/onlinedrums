@@ -1459,20 +1459,33 @@ revealEls.forEach(el => io.observe(el));
      lock screen or tab switch. We handle all three. */
   let silentEl = null;
   let unlocked = false;
-  const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+  /* The silent clip must contain real samples. A zero-length clip on loop makes Chrome, Edge and Brave
+     fire tens of thousands of seek events per second, which freezes the browser (Safari ignores it).
+     It is only needed on iPhone/iPad, to keep Web Audio audible with the silent switch on. */
+  const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function makeSilentWav(){
+    const n = 8000, buf = new ArrayBuffer(44 + n*2), v = new DataView(buf);
+    const w = (o, s)=>{ for(let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
+    w(0,'RIFF'); v.setUint32(4, 36+n*2, true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true);
+    v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,8000,true); v.setUint32(28,16000,true);
+    v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40, n*2, true);
+    return URL.createObjectURL(new Blob([buf], {type:'audio/wav'}));
+  }
 
   function setPlaybackSession(){
     try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+    if(!IS_IOS) return;
     try{
       if(!silentEl){
         silentEl = document.createElement('audio');
         silentEl.setAttribute('playsinline','');
         silentEl.setAttribute('webkit-playsinline','');
-        silentEl.src = SILENT_WAV;
+        silentEl.src = makeSilentWav();
         silentEl.loop = true;
         silentEl.preload = 'auto';
         silentEl.volume = 0.01;
       }
+      if(!silentEl.paused) return;
       const pr = silentEl.play();
       if(pr && pr.catch) pr.catch(()=>{});
     }catch(e){}
