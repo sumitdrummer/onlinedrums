@@ -974,6 +974,11 @@
   .cloud-status{grid-column:1/-1;color:var(--paper-dim);padding:22px;border:1px dashed var(--line);border-radius:12px;text-align:center}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  /* Keep each page's first heading clear of the fixed nav */
+  #about,#learn,#metronome,#sheets,#students,#contact{ padding-top:96px; }
+  @media (max-width:859px){ #about,#learn,#metronome,#sheets,#students,#contact{ padding-top:122px; } }
+</style>
 </head>
 <body>
 <div class="grain"></div>
