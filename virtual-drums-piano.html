@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
-<title>Portable Virtual Drums &amp; Piano | Drums by Sumit</title>
+<title>Portable Virtual Drums, Piano &amp; Guitar | Drums by Sumit</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Bricolage+Grotesque:wght@500;700;800&amp;display=swap" rel="stylesheet"/>
 <style>
@@ -65,6 +65,26 @@ nav#nav{flex-wrap:wrap;gap:8px 12px;padding:10px 14px 8px;background:rgba(10,9,8
 .nav-cta{display:none!important}
 body{padding-top:calc(env(safe-area-inset-top) + 96px)}
 }
+/* acoustic guitar */
+.guitar{padding:4px 2px 2px}
+.g-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{font:inherit;font-weight:700;font-size:.9rem;color:var(--muted);background:#17140f;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;min-width:44px;transition:background .15s,color .15s}
+.chip:hover{color:var(--text)}
+.chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--brass-hi),var(--brass));color:#171108;border-color:var(--brass)}
+.chip:focus-visible,.chord:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.g-count{color:var(--muted);font-size:.82rem;margin:2px 2px 12px}
+.g-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+.chord{font:inherit;text-align:center;color:var(--text);background:linear-gradient(160deg,#211c14,#16130e);border:1px solid var(--line);border-radius:14px;padding:10px 8px 8px;cursor:pointer;touch-action:manipulation;transition:border-color .12s,transform .12s,box-shadow .12s}
+.chord:hover{border-color:#5a4a2e}
+.chord.hit{border-color:var(--brass);box-shadow:0 0 0 2px #e8ac2e55,0 6px 22px #e8ac2e33;transform:scale(.985)}
+.chord b{display:block;font-size:1.25rem;font-weight:800;line-height:1.1}
+.chord small{display:block;color:var(--muted);font-size:.72rem;line-height:1.25;margin:2px 0 4px;min-height:2.5em}
+.g-title{font-size:1.05rem;margin:18px 2px 12px;padding-top:16px;border-top:1px solid var(--line)}
+.pgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.chord .tones{display:block;color:var(--brass-hi);font-size:.8rem;font-weight:700;margin:0 0 6px;letter-spacing:.02em}
+.pgrid .chord svg{max-width:100%}
+.chord svg{width:100%;height:auto;display:block;max-width:120px;margin:0 auto;pointer-events:none}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
 </head>
 <body>
@@ -83,15 +103,29 @@ body{padding-top:calc(env(safe-area-inset-top) + 96px)}
 <a class="nav-cta" href="mailto:sumitsehrawatmusic@gmail.com?subject=Drum%20classes%20enquiry">Email Me</a>
 </nav>
 <div class="wrap">
-<h1>Virtual drums &amp; piano</h1>
-<p class="sub">A virtual kit for your practice sessions. Tap the drums or keys, or use your computer keyboard. Headphones recommended.</p>
+<h1 class="sr-only">Virtual drums, piano &amp; guitar</h1>
+<p class="sub">A virtual kit for your practice sessions. Tap the drums, piano keys, piano chords or guitar chords, or use your computer keyboard. Headphones recommended.</p>
 <div class="tabs" role="tablist">
 <button aria-selected="true" class="tab" id="t-drums" role="tab">Drums</button>
 <button aria-selected="false" class="tab" id="t-piano" role="tab">Piano</button>
+<button aria-selected="false" class="tab" id="t-guitar" role="tab">Guitar</button>
 </div>
 <div class="stage">
 <div aria-labelledby="t-drums" class="kit" id="drums" role="tabpanel"></div>
 <div aria-labelledby="t-piano" class="pscroll" hidden="" id="piano-wrap" role="tabpanel"><div class="piano" id="piano"></div></div>
+<div class="guitar pchords" hidden="" id="pchord-wrap">
+<h2 class="g-title">Piano chords</h2>
+<div class="g-row" id="p-roots" role="group" aria-label="Chord root note"></div>
+<div class="g-row" id="p-modes" role="group" aria-label="Play style"></div>
+<div class="g-count" id="p-count"></div>
+<div class="g-grid pgrid" id="p-grid"></div>
+</div>
+<div aria-labelledby="t-guitar" class="guitar" hidden="" id="guitar-wrap" role="tabpanel">
+<div class="g-row" id="g-roots" role="group" aria-label="Root note"></div>
+<div class="g-row" id="g-modes" role="group" aria-label="Strum style"></div>
+<div class="g-count" id="g-count"></div>
+<div class="g-grid" id="g-grid"></div>
+</div>
 </div>
 <p class="hint" id="hint"></p>
 </div>
@@ -169,11 +203,11 @@ body{padding-top:calc(env(safe-area-inset-top) + 96px)}
     crash:function(t,v){ metal(t,3.1,.48*v,.86,3100,.008); noise(t,2.15,"bandpass",6400,.13*v,.45,.018); },
     ride:function(t,v){ metal(t,1.45,.24*v,1.22,4400,.002); tone(t,"sine",3120,2850,.42,.045*v,.08); noise(t,.32,"highpass",7800,.055*v,.5,.004); }
   };
-  function note(freq){
-    var t=audio().currentTime, dur=1.6;
+  function note(freq,delay,vol){
+    var t=audio().currentTime+(delay||0), dur=1.6;
     var o1=ctx.createOscillator(), o2=ctx.createOscillator(), g=ctx.createGain(), g2=ctx.createGain();
     o1.type="triangle"; o1.frequency.value=freq; o2.type="sine"; o2.frequency.value=freq*2; g2.gain.value=0.25;
-    env(g,t,0.45,dur); o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(ctx.destination);
+    env(g,t,0.45*(vol||1),dur); o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(ctx.destination);
     o1.start(t); o2.start(t); o1.stop(t+dur+0.05); o2.stop(t+dur+0.05);
   }
   function flash(el){ el.classList.add("hit"); setTimeout(function(){el.classList.remove("hit");},110); }
@@ -276,17 +310,213 @@ body{padding-top:calc(env(safe-area-inset-top) + 96px)}
   /* keyboard shortcuts for first octave */
   var pk={a:60,s:62,d:64,f:65,g:67,h:69,j:71,k:72,w:61,e:63,t:66,y:68,u:70};
 
+  /* ---- acoustic guitar ---- */
+  var OPEN_MIDI=[40,45,50,55,59,64];            // E2 A2 D3 G3 B3 E4 (low to high)
+  var ROOTS=[["C","C"],["C♯","D♭"],["D","D"],["D♯","E♭"],["E","E"],["F","F"],["F♯","G♭"],["G","G"],["G♯","A♭"],["A","A"],["A♯","B♭"],["B","B"]];
+  var CT=[
+    {k:"maj", n:"Major",           s:"",     iv:[0,4,7]},
+    {k:"m",   n:"Minor",           s:"m",    iv:[0,3,7]},
+    {k:"7",   n:"Dominant 7th",    s:"7",    iv:[0,4,7,10]},
+    {k:"maj7",n:"Major 7th",       s:"maj7", iv:[0,4,7,11]},
+    {k:"m7",  n:"Minor 7th",       s:"m7",   iv:[0,3,7,10]},
+    {k:"9",   n:"Dominant 9th",    s:"9",    iv:[0,4,7,10,14]},
+    {k:"maj9",n:"Major 9th",       s:"maj9", iv:[0,4,7,11,14]},
+    {k:"m9",  n:"Minor 9th",       s:"m9",   iv:[0,3,7,10,14]},
+    {k:"add9",n:"Add 9",           s:"add9", iv:[0,4,7,14]},
+    {k:"6",   n:"Major 6th",       s:"6",    iv:[0,4,7,9]},
+    {k:"sus2",n:"Suspended 2nd",   s:"sus2", iv:[0,2,7]},
+    {k:"sus4",n:"Suspended 4th",   s:"sus4", iv:[0,5,7]},
+    {k:"dim", n:"Diminished",      s:"dim",  iv:[0,3,6]},
+    {k:"aug", n:"Augmented",       s:"aug",  iv:[0,4,8]}
+  ];
+  /* movable shapes: fret offsets from the barre fret, -1 = muted, strings low E to high e */
+  var SHAPE_E={maj:[0,2,2,1,0,0],m:[0,2,2,0,0,0],"7":[0,2,0,1,0,0],maj7:[0,2,1,1,0,0],m7:[0,2,0,0,0,0],"6":[0,2,2,1,2,0],sus2:[0,2,4,4,0,0],sus4:[0,2,2,2,0,0],aug:[0,3,2,1,1,0],"9":[0,2,0,1,0,2],maj9:[0,2,1,1,0,2],m9:[0,2,0,0,0,2],add9:[0,2,2,1,0,2]};
+  var SHAPE_A={maj:[null,0,2,2,2,0],m:[null,0,2,2,1,0],"7":[null,0,2,0,2,0],maj7:[null,0,2,1,2,0],m7:[null,0,2,0,1,0],"6":[null,0,2,2,2,2],sus2:[null,0,2,2,0,0],sus4:[null,0,2,2,3,0],dim:[null,0,1,2,1,null],aug:[null,0,3,2,2,1],"9":[null,0,-1,0,0,null],maj9:[null,0,-1,1,0,null],m9:[null,0,-2,0,0,null],add9:[null,0,2,4,2,0]};
+  /* friendly open-position voicings (root pitch class + type) */
+  var OPEN_V={"0maj":[-1,3,2,0,1,0],"07":[-1,3,2,3,1,0],"0maj7":[-1,3,2,0,0,0],"06":[-1,3,2,2,1,0],
+    "2maj":[-1,-1,0,2,3,2],"2m":[-1,-1,0,2,3,1],"27":[-1,-1,0,2,1,2],"2maj7":[-1,-1,0,2,2,2],"2m7":[-1,-1,0,2,1,1],"26":[-1,-1,0,2,0,2],"2sus2":[-1,-1,0,2,3,0],"2sus4":[-1,-1,0,2,3,3],
+    "7maj":[3,2,0,0,0,3],"77":[3,2,0,0,0,1],"7maj7":[3,2,0,0,0,2],"76":[3,2,0,0,0,0],"7sus2":[3,-1,0,2,3,3],"7sus4":[3,3,0,0,1,3],
+    "0add9":[-1,3,2,0,3,0],"7add9":[3,2,0,2,0,3],"99":[-1,0,2,4,2,3]};
+  function voicing(pc,type){
+    var o=OPEN_V[pc+type.k]; if(o) return {frets:o,barre:0};
+    var best=null, fE=(pc-4+12)%12, fA=(pc-9+12)%12;
+    function consider(shape,f){
+      if(!shape) return;
+      var ok=shape.every(function(x){ return x===null || (f>0 ? x+f>=1 : x>=0); });
+      if(!ok) return;
+      var fr=shape.map(function(x){return x===null?-1:x+f;});
+      if(!best||f<best.f) best={f:f,frets:fr,shape:shape};
+    }
+    consider(SHAPE_E[type.k],fE); consider(SHAPE_A[type.k],fA);
+    var barre=0;
+    if(best.f>0 && best.shape.every(function(x){return x===null||x>=0;})){
+      var z=[]; best.shape.forEach(function(x,i){ if(x===0) z.push(i); });
+      if(z.length>1){ barre=best.f; best.bFrom=z[0]; best.bTo=z[z.length-1]; }
+    }
+    return {frets:best.frets,barre:barre,bFrom:best.bFrom,bTo:best.bTo};
+  }
+  function diagram(v){
+    var sx=function(i){return 18+i*12.8;}, top=30, rowH=15, rows=5, fr=v.frets;
+    var pos=fr.filter(function(x){return x>0;}), maxF=pos.length?Math.max.apply(null,pos):0, minF=pos.length?Math.min.apply(null,pos):1;
+    var start = maxF<=5 ? 1 : minF;
+    var o='<svg viewBox="0 0 100 118" aria-hidden="true">';
+    if(start===1) o+='<rect x="17" y="'+(top-2.6)+'" width="66" height="3.4" rx="1" fill="#d9d2c0"/>';
+    else o+='<text x="90" y="'+(top+rowH/2+3.5)+'" font-size="9.5" fill="#aaa295" font-weight="700" text-anchor="middle">'+start+'</text>';
+    for(var r=0;r<=rows;r++) o+='<line x1="18" x2="82" y1="'+(top+r*rowH)+'" y2="'+(top+r*rowH)+'" stroke="#6f6857" stroke-width="'+(r===0&&start===1?0:1)+'"/>';
+    for(var i=0;i<6;i++) o+='<line x1="'+sx(i)+'" x2="'+sx(i)+'" y1="'+top+'" y2="'+(top+rows*rowH)+'" stroke="#b9b09b" stroke-width="'+(1.5-i*.15).toFixed(2)+'"/>';
+    var cy=function(f){return top+(f-start)*rowH+rowH/2;};
+    if(v.barre) o+='<rect x="'+(sx(v.bFrom)-5.5)+'" y="'+(cy(v.barre)-5.2)+'" width="'+(sx(v.bTo)-sx(v.bFrom)+11)+'" height="10.4" rx="5.2" fill="#E8AC2E"/>';
+    for(i=0;i<6;i++){
+      var f=fr[i];
+      if(f<0) o+='<text x="'+sx(i)+'" y="'+(top-9)+'" font-size="11" fill="#aaa295" text-anchor="middle" font-weight="700">×</text>';
+      else if(f===0) o+='<circle cx="'+sx(i)+'" cy="'+(top-12)+'" r="3.3" fill="none" stroke="#d9d2c0" stroke-width="1.3"/>';
+      else if(!(v.barre&&f===v.barre&&i>=v.bFrom&&i<=v.bTo)) o+='<circle cx="'+sx(i)+'" cy="'+cy(f)+'" r="5.2" fill="#E8AC2E"/>';
+    }
+    return o+'</svg>';
+  }
+  /* Karplus-Strong plucked string: a short noise burst circulating in a damped delay loop */
+  var pluckCache={};
+  function pluckBuf(f){
+    var key=f.toFixed(2); if(pluckCache[key]) return pluckCache[key];
+    var sr=ctx.sampleRate, n=Math.floor(sr*2.6), buf=ctx.createBuffer(1,n,sr), d=buf.getChannelData(0), N=Math.max(2,Math.round(sr/f)), ring=new Float32Array(N), prev=0, i, idx=0;
+    for(i=0;i<N;i++){ var r=Math.random()*2-1; prev=prev+(r-prev)*0.6; ring[i]=prev; }
+    var damp=0.9962+Math.min(0.0028,f/200000);
+    for(i=0;i<n;i++){ var a=ring[idx], b=ring[(idx+1)%N]; d[i]=a; ring[idx]=0.5*(a+b)*damp; idx=(idx+1)%N; }
+    pluckCache[key]=buf; return buf;
+  }
+  var body=null;
+  function bodyBus(){
+    if(body) return body;
+    var low=ctx.createBiquadFilter(), mid=ctx.createBiquadFilter(), hi=ctx.createBiquadFilter();
+    low.type="peaking"; low.frequency.value=105; low.Q.value=1.2; low.gain.value=5;
+    mid.type="peaking"; mid.frequency.value=2300; mid.Q.value=0.9; mid.gain.value=2.5;
+    hi.type="lowpass"; hi.frequency.value=7200;
+    low.connect(mid); mid.connect(hi); hi.connect(B());
+    body=low; return body;
+  }
+  function pluck(midi,t,v){
+    var f=440*Math.pow(2,(midi-69)/12), s=ctx.createBufferSource(), g=ctx.createGain();
+    s.buffer=pluckBuf(f);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.3*v,t+0.003); g.gain.setTargetAtTime(0.0001,t+1.7,0.35);
+    s.connect(g); g.connect(bodyBus()); s.start(t); s.stop(t+2.5);
+  }
+  var strumMode="down", rootSel=0, cardEls=[];
+  function strum(v,card){
+    audio();
+    var idxs=[],i; for(i=0;i<6;i++) if(v.frets[i]>=0) idxs.push(i);
+    if(strumMode==="up") idxs.reverse();
+    var gap=strumMode==="arp"?0.13:0.026, t=ctx.currentTime+0.01;
+    idxs.forEach(function(si,k){ pluck(OPEN_MIDI[si]+v.frets[si],t+k*gap+Math.random()*0.006,strumMode==="arp"?0.95:(0.8+Math.random()*0.2)); });
+    if(card) flash(card);
+  }
+  var gRoots=document.getElementById("g-roots"), gModes=document.getElementById("g-modes"), gGrid=document.getElementById("g-grid"), gCount=document.getElementById("g-count");
+  function buildChords(){
+    gGrid.innerHTML=""; var pc=rootSel;
+    CT.forEach(function(t){
+      var v=voicing(pc,t), nameA=ROOTS[pc][0]+t.s, nameB=ROOTS[pc][1]+t.s;
+      var c=document.createElement("button"); c.type="button"; c.className="chord";
+      c.setAttribute("aria-label",nameA+(nameA!==nameB?" ("+nameB+")":"")+" "+t.n+" chord, tap to play");
+      c.innerHTML="<b>"+nameA+"</b><small>"+(nameA!==nameB?nameB+" · ":"")+t.n+"</small>"+diagram(v);
+      c.addEventListener("pointerdown",function(e){ e.preventDefault(); strum(v,c); });
+      c.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); strum(v,c); } });
+      gGrid.appendChild(c);
+    });
+    gCount.textContent=CT.length+" chord types for "+ROOTS[pc][0]+(ROOTS[pc][0]!==ROOTS[pc][1]?" / "+ROOTS[pc][1]:"")+" · "+(CT.length*12)+" chords in total";
+  }
+  ROOTS.forEach(function(r,i){
+    var b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=r[0]+(r[0]!==r[1]?" / "+r[1]:"");
+    b.setAttribute("aria-pressed",i===0);
+    b.onclick=function(){ rootSel=i; [].forEach.call(gRoots.children,function(x,j){x.setAttribute("aria-pressed",j===i);}); buildChords(); };
+    gRoots.appendChild(b);
+  });
+  [["down","Down strum"],["up","Up strum"],["arp","Arpeggio"]].forEach(function(m){
+    var b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=m[1]; b.setAttribute("aria-pressed",m[0]==="down");
+    b.onclick=function(){ strumMode=m[0]; [].forEach.call(gModes.children,function(x){x.setAttribute("aria-pressed",x===b);}); };
+    gModes.appendChild(b);
+  });
+  buildChords();
+  window.__guitar={voicing:voicing,CT:CT,OPEN_MIDI:OPEN_MIDI};
+
+  /* ---- piano chords ---- */
+  var PROOT=["C","D♭","D","E♭","E","F","F♯","G","A♭","A","B♭","B"], PALT=["","C♯","","D♯","","","G♭","","G♯","","A♯",""];
+  var LETTERS=["C","D","E","F","G","A","B"], LETTER_PC=[0,2,4,5,7,9,11];
+  var DEG_STEP={0:0,2:1,3:2,4:2,5:3,6:4,7:4,8:4,9:5,10:6,11:6,14:1};   // letter steps above the root for each interval
+  function spell(rootName,pc,iv){
+    var li=LETTERS.indexOf(rootName.charAt(0)), L=(li+DEG_STEP[iv])%7, d=((pc+iv)%12-LETTER_PC[L]+18)%12-6;
+    return LETTERS[L]+(d===1?"♯":d===-1?"♭":d===2?"𝄪":d===-2?"𝄫":"");
+  }
+  var SHARP_NAMES=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+  function chordTones(pc,iv){
+    var roots=[PROOT[pc],PALT[pc]].filter(Boolean), best=null;
+    roots.forEach(function(r){
+      var names=iv.map(function(x){return spell(r,pc,x);});
+      var cost=names.reduce(function(a,n){ return a+(n.length>2?3:/^(F♭|C♭|E♯|B♯)$/.test(n)?1:0); },0);   // double accidentals and F♭/C♭/E♯/B♯ read badly
+      if(!best||cost<best.cost) best={cost:cost,names:names};
+    });
+    return best.names.map(function(n,i){ return n.length>2?SHARP_NAMES[(pc+iv[i])%12]:n; });
+  }
+  var pRoot=0, pMode="block", WHITE_PC=[0,2,4,5,7,9,11], WHITE_STEP=[2,2,1,2,2,2,1];
+  function pianoDiagram(pc,iv){
+    var wi=0; WHITE_PC.forEach(function(w,i){ if(w<=pc) wi=i; });
+    var rootSemi=pc-WHITE_PC[wi], on={}, k, cur=0, W=[], idx=wi;
+    iv.forEach(function(x){ on[rootSemi+x]=(x===0?"r":"n"); });
+    for(k=0;k<14;k++){ W.push(cur); cur+=WHITE_STEP[idx%7]; idx++; }
+    var kw=15, o='<svg viewBox="0 0 210 58" aria-hidden="true">';
+    W.forEach(function(sm,i){ o+='<rect x="'+(i*kw+.5)+'" y="1" width="'+(kw-1)+'" height="56" rx="2" fill="'+(on[sm]==="r"?"#d9742e":on[sm]?"#E8AC2E":"#f3eee3")+'" stroke="#2b343d" stroke-width=".8"/>'; });
+    idx=wi;
+    W.forEach(function(sm,i){
+      if(i<13 && WHITE_STEP[(wi+i)%7]===2){ var b=sm+1; o+='<rect x="'+((i+1)*kw-4.8)+'" y="1" width="9.6" height="34" rx="1.6" fill="'+(on[b]==="r"?"#d9742e":on[b]?"#E8AC2E":"#14181d")+'" stroke="#000" stroke-width=".8"/>'; }
+    });
+    return o+'</svg>';
+  }
+  function playPianoChord(pc,iv,card){
+    audio();
+    var base=48+pc, n=iv.length, vol=n>3?0.5:0.6, gap=pMode==="arp"?0.16:0.012;
+    iv.forEach(function(x,i){ note(freq(base+x),i*gap,vol); });
+    if(card) flash(card);
+  }
+  var pRoots=document.getElementById("p-roots"), pModes=document.getElementById("p-modes"), pGrid=document.getElementById("p-grid"), pCount=document.getElementById("p-count");
+  function buildPianoChords(){
+    pGrid.innerHTML=""; var pc=pRoot;
+    CT.forEach(function(t){
+      var nm=PROOT[pc]+t.s, alt=PALT[pc]?PALT[pc]+t.s:"";
+      var tones=chordTones(pc,t.iv).join("  ");
+      var c=document.createElement("button"); c.type="button"; c.className="chord";
+      c.setAttribute("aria-label",nm+" "+t.n+" chord: "+tones.replace(/  /g,", ")+". Tap to play");
+      c.innerHTML="<b>"+nm+"</b><small>"+(alt?alt+" · ":"")+t.n+"</small><span class=\"tones\">"+tones+"</span>"+pianoDiagram(pc,t.iv);
+      c.addEventListener("pointerdown",function(e){ e.preventDefault(); playPianoChord(pc,t.iv,c); });
+      c.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); playPianoChord(pc,t.iv,c); } });
+      pGrid.appendChild(c);
+    });
+    pCount.textContent=CT.length+" chord types for "+PROOT[pc]+(PALT[pc]?" / "+PALT[pc]:"")+" · "+(CT.length*12)+" chords in total";
+  }
+  PROOT.forEach(function(r,i){
+    var b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=r+(PALT[i]?" / "+PALT[i]:"");
+    b.setAttribute("aria-pressed",i===0);
+    b.onclick=function(){ pRoot=i; [].forEach.call(pRoots.children,function(x,j){x.setAttribute("aria-pressed",j===i);}); buildPianoChords(); };
+    pRoots.appendChild(b);
+  });
+  [["block","Block chord"],["arp","Arpeggio"]].forEach(function(m){
+    var b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=m[1]; b.setAttribute("aria-pressed",m[0]==="block");
+    b.onclick=function(){ pMode=m[0]; [].forEach.call(pModes.children,function(x){x.setAttribute("aria-pressed",x===b);}); };
+    pModes.appendChild(b);
+  });
+  buildPianoChords();
+  window.__pianoChords={spell:spell,PROOT:PROOT,chordTones:chordTones};
+
   /* ---- tabs + keys ---- */
-  var mode="drums", tD=document.getElementById("t-drums"), tP=document.getElementById("t-piano"),
+  var mode="drums", tD=document.getElementById("t-drums"), tP=document.getElementById("t-piano"), tG=document.getElementById("t-guitar"), gw=document.getElementById("guitar-wrap"), pcw=document.getElementById("pchord-wrap"),
       pw=document.getElementById("piano-wrap"), hint=document.getElementById("hint");
   function setMode(m){
-    mode=m; kit.hidden=(m!=="drums"); pw.hidden=(m!=="piano");
-    tD.setAttribute("aria-selected",m==="drums"); tP.setAttribute("aria-selected",m==="piano");
+    mode=m; kit.hidden=(m!=="drums"); pw.hidden=(m!=="piano"); pcw.hidden=(m!=="piano"); gw.hidden=(m!=="guitar");
+    tD.setAttribute("aria-selected",m==="drums"); tP.setAttribute("aria-selected",m==="piano"); tG.setAttribute("aria-selected",m==="guitar");
     hint.textContent = m==="drums"
       ? "Computer keys: F kick, J snare, K hi-hat, L open hi-hat, U and I toms, O floor tom, Q crash, W ride. On iPhone, turn off the silent switch to hear sound."
-      : "Computer keys: A S D F G H J K for white keys, W E T Y U for black keys. Scroll sideways for more keys. On iPhone, turn off the silent switch to hear sound.";
+      : m==="piano"
+      ? "Computer keys: A S D F G H J K for white keys, W E T Y U for black keys. Scroll sideways for more keys. Below the keyboard, pick a root and tap any chord to hear it. On iPhone, turn off the silent switch to hear sound."
+      : "Pick a root note, then tap any chord card to strum it. Diagrams show the strings low E to high e; × means do not play that string, ○ means an open string, and the gold bar is a barre. On iPhone, turn off the silent switch to hear sound.";
   }
-  tD.onclick=function(){setMode("drums")}; tP.onclick=function(){setMode("piano")};
+  tD.onclick=function(){setMode("drums")}; tP.onclick=function(){setMode("piano")}; tG.onclick=function(){setMode("guitar")};
   document.addEventListener("keydown",function(e){
     if(e.repeat||e.metaKey||e.ctrlKey||e.altKey) return;
     var k=e.key.toLowerCase();
