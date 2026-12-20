@@ -956,6 +956,19 @@
   .student-info h4{margin:0;font-size:15px;line-height:1.3;color:var(--paper)}
   .student-info p{margin:5px 0 0;font-size:12px;line-height:1.4;color:var(--gold-hi)}
   @media(max-width:520px){.students-grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+
+  /* Student performances (YouTube) */
+  .perf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;margin-top:32px}
+  .perf-card{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .25s ease,border-color .25s ease}
+  .perf-card:hover{transform:translateY(-4px);border-color:var(--gold)}
+  .perf-media{position:relative;aspect-ratio:16/9;background:#0d0c0a}
+  .perf-media button.perf-play{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;cursor:pointer;background:#0d0c0a center/cover no-repeat}
+  .perf-media button.perf-play::after{content:"";position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(10,9,8,.72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23F2C955' d='M8 5v14l11-7z'/%3E%3C/svg%3E") center/34px no-repeat;border:2px solid var(--gold);transition:transform .2s ease,background-color .2s ease}
+  .perf-media button.perf-play:hover::after{transform:scale(1.1);background-color:rgba(232,172,46,.25)}
+  .perf-media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .perf-info{padding:12px 14px 15px}
+  .perf-info h4{margin:0;font-size:15px;line-height:1.35;color:var(--paper)}
+  .perf-info p{margin:5px 0 0;font-size:12px;line-height:1.4;color:var(--gold-hi)}
   /* Cloud practice library + private admin panel */
   .cloud-library{margin-top:34px}
   .cloud-library-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
@@ -974,8 +987,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   /* Keep each page's first heading clear of the fixed nav */
-  #about,#learn,#metronome,#sheets,#students,#contact{ padding-top:96px; }
-  @media (max-width:859px){ #about,#learn,#metronome,#sheets,#students,#contact{ padding-top:122px; } }
+  #about,#learn,#metronome,#sheets,#students,#performances,#contact{ padding-top:96px; }
+  @media (max-width:859px){ #about,#learn,#metronome,#sheets,#students,#performances,#contact{ padding-top:122px; } }
 </style>
 </head>
 <body>
@@ -1171,6 +1184,17 @@
 <p class="section-lede reveal d1">Meet some of the talented drummers I have the joy of teaching.</p>
 <div aria-live="polite" class="students-grid" id="studentsGrid">
 <div class="cloud-status">Student photos will appear here soon.</div>
+</div>
+</div>
+</section>
+<!-- ================= STUDENT PERFORMANCES ================= -->
+<section class="section-pad" id="performances">
+<div class="container">
+<span class="eyebrow reveal">On Stage</span>
+<h2 class="section-title reveal">Student <span class="accent">Performances</span></h2>
+<p class="section-lede reveal d1">Watch my students play. Tap a video to start.</p>
+<div aria-live="polite" class="perf-grid" id="perfGrid">
+<div class="cloud-status">Performance videos will appear here soon.</div>
 </div>
 </div>
 </section>
@@ -1705,8 +1729,34 @@ revealEls.forEach(el => io.observe(el));
     studentsGrid.innerHTML=data.map(s=>`<figure class="student-card"><div class="student-photo-wrap"><img class="student-photo" src="${escapeHTML(s.photo_url)}" alt="${escapeHTML(s.name)}" width="400" height="400" loading="lazy"></div><figcaption class="student-info"><h4>${escapeHTML(s.name)}</h4>${s.note?`<p>${escapeHTML(s.note)}</p>`:''}</figcaption></figure>`).join('');
   }
 
+
+  const perfGrid = document.getElementById('perfGrid');
+  function youtubeId(url){
+    const m = String(url||'').trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+  async function fetchVideos(){
+    if(!perfGrid) return;
+    const {data,error}=await client.from('student_videos').select('id,student_name,title,youtube_url').eq('published',true).order('sort_order',{ascending:true}).order('created_at',{ascending:false});
+    if(error||!data||!data.length){perfGrid.innerHTML='<div class="cloud-status">Performance videos will appear here soon.</div>';return;}
+    const items = data.map(v=>({v,id:youtubeId(v.youtube_url)})).filter(x=>x.id);
+    if(!items.length){perfGrid.innerHTML='<div class="cloud-status">Performance videos will appear here soon.</div>';return;}
+    perfGrid.innerHTML = items.map(({v,id})=>`<figure class="perf-card"><div class="perf-media"><button type="button" class="perf-play" data-vid="${id}" aria-label="Play ${escapeHTML(v.title||v.student_name)}" style="background-image:url('https://i.ytimg.com/vi/${id}/hqdefault.jpg')"></button></div><figcaption class="perf-info"><h4>${escapeHTML(v.title||'Performance')}</h4>${v.student_name?`<p>${escapeHTML(v.student_name)}</p>`:''}</figcaption></figure>`).join('');
+    perfGrid.addEventListener('click', e=>{
+      const btn = e.target.closest('.perf-play');
+      if(!btn) return;
+      const iframe = document.createElement('iframe');
+      iframe.src = 'https://www.youtube-nocookie.com/embed/'+btn.dataset.vid+'?autoplay=1&rel=0';
+      iframe.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      iframe.title = btn.getAttribute('aria-label') || 'Student performance';
+      btn.replaceWith(iframe);
+    });
+  }
+
   fetchPublished();
   fetchStudents();
+  fetchVideos();
 })();
 
 </script>
