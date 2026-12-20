@@ -260,6 +260,22 @@
         </form>
         <div id="adminStudentList" class="admin-list"></div>
       </div>
+
+      <div style="margin-top:36px;padding-top:26px;border-top:1px solid var(--line)">
+        <h3>Manage Student Videos</h3>
+        <form id="videoForm">
+          <input type="hidden" id="videoId">
+          <div class="admin-form">
+            <div class="admin-field full"><label for="videoUrl">YouTube link</label><input id="videoUrl" type="url" required placeholder="https://www.youtube.com/watch?v=..."><small style="color:var(--paper-dim)">Video must be Public or Unlisted on YouTube.</small></div>
+            <div class="admin-field"><label for="videoStudent">Student name</label><input id="videoStudent" maxlength="80" placeholder="e.g. Aarav"></div>
+            <div class="admin-field"><label for="videoTitle">Video title</label><input id="videoTitle" maxlength="100" required placeholder="e.g. Annual day solo"></div>
+            <div class="admin-field"><label for="videoOrder">Order on website (optional)</label><input id="videoOrder" type="number" min="0" max="9999" placeholder="e.g. 1"><small style="color:var(--paper-dim)">Smaller number shows first.</small></div>
+          </div>
+          <div class="admin-actions"><button class="btn-primary" id="videoSubmit" type="submit">Add video</button><button class="admin-mini" id="videoCancel" type="button" hidden>Cancel edit</button></div>
+          <div id="videoMessage" class="admin-message" role="status"></div>
+        </form>
+        <div id="adminVideoList" class="admin-list"></div>
+      </div>
     </div>
   </div>
 </main>
@@ -306,6 +322,7 @@
     if(signedIn){
       loadAdminResources();
       loadAdminStudents();
+      loadAdminVideos();
     }
   }
 
@@ -537,6 +554,109 @@
     if(document.getElementById('studentId').value === del.dataset.sdelete) resetStudentForm();
     message(studentMessage, 'Student deleted.');
     await loadAdminStudents();
+  });
+
+
+  /* ---------- Student videos (YouTube) ---------- */
+  const videoForm = document.getElementById('videoForm');
+  const videoMessage = document.getElementById('videoMessage');
+  const adminVideoList = document.getElementById('adminVideoList');
+  const videoSubmitBtn = document.getElementById('videoSubmit');
+  const videoCancelBtn = document.getElementById('videoCancel');
+  const videosById = {};
+
+  function youtubeId(url){
+    const m = String(url||'').trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+  function resetVideoForm(){
+    videoForm.reset();
+    document.getElementById('videoId').value = '';
+    videoSubmitBtn.textContent = 'Add video';
+    videoCancelBtn.hidden = true;
+  }
+  async function loadAdminVideos(){
+    const {data, error} = await client.from('student_videos').select('*').order('sort_order', {ascending: true}).order('created_at', {ascending: false});
+    if(error){ adminVideoList.textContent = 'Unable to load videos: ' + error.message; return; }
+    Object.keys(videosById).forEach(k => delete videosById[k]);
+    if(!data.length){ adminVideoList.innerHTML = '<div class="cloud-status">No videos added yet.</div>'; return; }
+    data.forEach(v => { videosById[v.id] = v; });
+    adminVideoList.innerHTML = data.map(v => {
+      const id = youtubeId(v.youtube_url);
+      const thumb = id ? `<img class="admin-thumb" src="https://i.ytimg.com/vi/${id}/default.jpg" alt="">` : '';
+      return `<div class="admin-row"><div class="admin-row-main">${thumb}<div><strong>${escapeHTML(v.title || 'Video')}</strong><small>${escapeHTML(v.student_name || '')}${v.published ? '' : ' · Hidden on website'}</small></div></div><div class="admin-row-actions"><button class="admin-mini" type="button" data-vedit="${v.id}">Edit</button><button class="admin-mini" type="button" data-vtoggle="${v.id}">${v.published ? 'Hide' : 'Show'}</button><button class="admin-mini" type="button" data-vdelete="${v.id}">Delete</button></div></div>`;
+    }).join('');
+  }
+
+  videoCancelBtn.addEventListener('click', () => { resetVideoForm(); message(videoMessage, ''); });
+
+  videoForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const {data: {session}} = await client.auth.getSession();
+    if(!session){ message(videoMessage, 'Please sign in again.', true); return; }
+    const editId = document.getElementById('videoId').value;
+    const youtube_url = document.getElementById('videoUrl').value.trim();
+    const student_name = document.getElementById('videoStudent').value.trim();
+    const title = document.getElementById('videoTitle').value.trim();
+    const orderRaw = document.getElementById('videoOrder').value.trim();
+    const sort_order = orderRaw === '' ? 0 : Math.max(0, Math.min(9999, parseInt(orderRaw, 10) || 0));
+    if(!youtubeId(youtube_url)){ message(videoMessage, 'This does not look like a YouTube link. Please copy it again from YouTube.', true); return; }
+    if(!title){ message(videoMessage, 'Please enter a video title.', true); return; }
+    videoSubmitBtn.disabled = true;
+    try{
+      message(videoMessage, 'Saving…');
+      if(editId){
+        const {error} = await client.from('student_videos').update({youtube_url, student_name, title, sort_order}).eq('id', editId);
+        if(error) throw error;
+        message(videoMessage, 'Video updated.');
+      } else {
+        const {error} = await client.from('student_videos').insert({youtube_url, student_name, title, sort_order, published: true});
+        if(error) throw error;
+        message(videoMessage, 'Video added. It is now on your website.');
+      }
+      resetVideoForm();
+      await loadAdminVideos();
+    }catch(err){
+      message(videoMessage, err.message || 'Something went wrong.', true);
+    }finally{
+      videoSubmitBtn.disabled = false;
+    }
+  });
+
+  adminVideoList.addEventListener('click', async e => {
+    const edit = e.target.closest('[data-vedit]');
+    if(edit){
+      const v = videosById[edit.dataset.vedit];
+      if(!v) return;
+      document.getElementById('videoId').value = v.id;
+      document.getElementById('videoUrl').value = v.youtube_url || '';
+      document.getElementById('videoStudent').value = v.student_name || '';
+      document.getElementById('videoTitle').value = v.title || '';
+      document.getElementById('videoOrder').value = v.sort_order || 0;
+      videoSubmitBtn.textContent = 'Save changes';
+      videoCancelBtn.hidden = false;
+      message(videoMessage, 'Editing: ' + (v.title || ''));
+      videoForm.scrollIntoView({behavior: 'smooth', block: 'center'});
+      return;
+    }
+    const tog = e.target.closest('[data-vtoggle]');
+    if(tog){
+      const v = videosById[tog.dataset.vtoggle];
+      if(!v) return;
+      const {error} = await client.from('student_videos').update({published: !v.published}).eq('id', v.id);
+      if(error){ message(videoMessage, error.message, true); return; }
+      message(videoMessage, v.published ? 'Video hidden from website.' : 'Video is now visible on website.');
+      await loadAdminVideos();
+      return;
+    }
+    const del = e.target.closest('[data-vdelete]');
+    if(!del) return;
+    if(!confirm('Delete this video from your website?')) return;
+    const {error} = await client.from('student_videos').delete().eq('id', del.dataset.vdelete);
+    if(error){ message(videoMessage, error.message, true); return; }
+    if(document.getElementById('videoId').value === del.dataset.vdelete) resetVideoForm();
+    message(videoMessage, 'Video deleted.');
+    await loadAdminVideos();
   });
 
   client.auth.getSession().then(({data}) => showAuthState(data.session));
