@@ -1775,8 +1775,21 @@ revealEls.forEach(el => io.observe(el));
     ["Name","Contact number","Email","Past experience","Message"].forEach(function(k){ data[k]=f.elements[k].value.trim(); });
     if(data["Email"]) data._replyto=data["Email"];
     btn.disabled=true; btn.textContent="Sending…"; say("");
-    fetch("https://formsubmit.co/ajax/sumitsehrawatmusic@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(data)})
-      .then(function(r){ return r.json().then(function(j){ if(!r.ok||j.success===false||j.success==="false") throw new Error(j.message||"fail"); }); })
+    function withTimeout(url,opts,ms){
+      var c=new AbortController(), t=setTimeout(function(){ c.abort(); },ms);
+      opts.signal=c.signal;
+      return fetch(url,opts).then(function(r){ clearTimeout(t); return r; },function(e){ clearTimeout(t); throw e; });
+    }
+    // 1) Save to Supabase (fast, reliable)
+    var SB="https://imehuukqfbqsuiehezat.supabase.co", KEY="sb_publishable_owAuQfrkTxuBB6YjPRcdyA_Ee7Cg2aq";
+    var row={name:n,phone:ph,email:data["Email"]||null,experience:ex,message:data["Message"]||null};
+    withTimeout(SB+"/rest/v1/enquiries",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY,"Prefer":"return=minimal"},body:JSON.stringify(row)},10000)
+      .then(function(r){ if(!r.ok) throw new Error("sb"); return true; })
+      .catch(function(){
+        // 2) Backup: FormSubmit email
+        return withTimeout("https://formsubmit.co/ajax/sumitsehrawatmusic@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(data)},10000)
+          .then(function(r){ return r.json().then(function(j){ if(!r.ok||j.success===false||j.success==="false") throw new Error("fs"); return true; }); });
+      })
       .then(function(){ f.reset(); say("Thank you! Your message has been sent. I will contact you soon.","ok"); })
       .catch(function(){ say("Sorry, it could not be sent. Please use the Email button below or message me on Instagram.","err"); })
       .then(function(){ btn.disabled=false; btn.textContent="Send message"; });
