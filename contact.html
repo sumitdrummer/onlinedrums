@@ -1785,6 +1785,11 @@ revealEls.forEach(el => io.observe(el));
     var row={name:n,phone:ph,email:data["Email"]||null,experience:ex,message:data["Message"]||null};
     withTimeout(SB+"/rest/v1/enquiries",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Prefer":"return=minimal"},body:JSON.stringify(row)},10000)
       .then(function(r){ if(!r.ok){ return r.text().then(function(t){ console.error("Supabase error",r.status,t); throw new Error("sb"); }); } return true; })
+      .then(function(){
+        // Also send a copy to Gmail (in background, does not block the visitor)
+        withTimeout("https://formsubmit.co/ajax/sumitsehrawatmusic@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(data)},15000).catch(function(e){ console.warn("Email copy failed",e); });
+        return true;
+      })
       .catch(function(){
         // 2) Backup: FormSubmit email
         return withTimeout("https://formsubmit.co/ajax/sumitsehrawatmusic@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(data)},10000)
