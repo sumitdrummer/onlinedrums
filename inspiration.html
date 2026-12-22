@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Inspiration — Drums by Sumit</title>
+<meta name="description" content="A listening library for curious drummers: legendary bands, the songs to start with, and what to listen for."/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg-1:#0c0e12;--panel:#151922;--line:#29303b;--gold:#e7b75a;--paper:#f5f7fb;--paper-dim:#a6adbb}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1120px;margin:auto;padding:58px 22px 70px}
+.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+h1{font-size:clamp(38px,7vw,68px);line-height:.98;letter-spacing:-.055em;margin:12px 0 16px}
+.intro{color:var(--muted);max-width:620px;margin:0 0 32px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:28px 0 22px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.count{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:#6e5b38}
+.art{height:210px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.art:after{content:"";position:absolute;width:210px;height:210px;border:1px solid #ffffff38;border-radius:50%;right:-55px;top:35px;box-shadow:0 0 0 18px #ffffff0c,0 0 0 38px #ffffff08}
+.art small,.art strong,.art span{position:relative;z-index:1}
+.art small{font-size:10px;letter-spacing:.2em;font-weight:800;opacity:.8}
+.art strong{font-size:clamp(27px,4vw,43px);line-height:.95;letter-spacing:-.05em;max-width:80%;text-transform:uppercase}
+.art span{font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.8}
+.art-classic{background:linear-gradient(135deg,#354c4b,#9c744c 58%,#242c31)}
+.art-alternative{background:linear-gradient(135deg,#27334d,#8d3f3e 60%,#252832)}
+.art-metal{background:linear-gradient(135deg,#555b66,#252a32 58%,#111318)}
+.art-punk{background:linear-gradient(135deg,#a34a37,#542d35 58%,#201f26)}
+.art-funk{background:linear-gradient(135deg,#39705f,#b08a3d 58%,#263b38)}
+.art-indie{background:linear-gradient(135deg,#526b87,#a56b55 58%,#292c3a)}
+.beatles{background:linear-gradient(135deg,#d4b17a,#72533a 58%,#2d2925)}
+.queen{background:linear-gradient(135deg,#27334d,#8d3f3e 60%,#d29a57)}
+.nirvana{background:linear-gradient(135deg,#d7a94c,#8c6330 55%,#292a2a)}
+.zeppelin{background:linear-gradient(135deg,#354c4b,#9c744c 58%,#242c31)}
+.content{padding:17px 18px 19px}
+.meta{font-size:10px;color:var(--accent);letter-spacing:.15em;text-transform:uppercase;font-weight:800}
+h2{font-size:20px;margin:5px 0 3px;letter-spacing:-.02em}
+.song{color:var(--muted);font-size:13px;margin:0 0 16px}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.listen{color:var(--text);background:#242b36;border:1px solid #343d4b;text-decoration:none;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700}
+.listen:hover{background:var(--accent);color:#17130b;border-color:var(--accent)}
+.note{font-size:11px;color:var(--muted)}
+.tip{margin-top:34px;border:1px solid var(--line);border-radius:14px;padding:20px 22px;display:flex;gap:16px;align-items:flex-start;background:linear-gradient(110deg,#171b23,#11141a)}
+.tip .icon{font-size:22px;color:var(--accent)}
+.tip h3{margin:0 0 4px;font-size:16px}.tip p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:1180px;margin:auto;padding:110px 4vw 70px}
+.filters button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:9px 15px;font:inherit;font-size:12px;cursor:pointer}
+.filters button.active,.filters button:hover{background:var(--accent);border-color:var(--accent);color:#17130b}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:28px 0 22px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.grid{grid-template-columns:1fr}main{padding-top:120px}.art{height:190px}}
+
+</style>
+<link rel="stylesheet" href="clean.css"/>
+</head>
+<body>
+<nav id="nav">
+<a class="nav-logo" href="index.html">DRUMS<span>BY SUMIT</span></a>
+<ul aria-label="Main navigation" class="nav-links">
+<li><a href="index.html">Home</a></li>
+<li><a href="about.html">About</a></li>
+<li><a href="metronome.html">Metronome</a></li>
+<li><a href="practice.html">Drum Library</a></li>
+<li><a href="virtual-drums-piano.html">Virtual Instruments</a></li>
+<li><a aria-current="page" class="active" href="inspiration.html">Inspiration</a></li>
+<li><a href="students.html">Students</a></li>
+<li><a href="contact.html">Contact</a></li>
+</ul>
+<a class="nav-cta" href="mailto:sumitsehrawatmusic@gmail.com?subject=Drum%20classes%20enquiry">Email Me</a>
+<button aria-label="Open menu" class="nav-burger" id="burgerBtn">
+<span></span><span></span><span></span>
+</button>
+</nav>
+<main>
+  <div class="eyebrow">Listen · Discover · Get inspired</div>
+  <h1>Find your<br>next influence.</h1>
+  <p class="intro">A listening library for curious drummers. Explore legendary bands, hear the songs, and pay attention to the grooves, sounds and ideas behind the music.</p>
+
+  <div class="toolbar">
+    <div class="filters" role="group" aria-label="Filter by genre">
+      <button class="active" data-filter="all">All artists</button>
+      <button data-filter="classic">Classic rock</button>
+      <button data-filter="alternative">Alternative</button>
+      <button data-filter="metal">Metal</button>
+      <button data-filter="punk">Punk</button>
+      <button data-filter="funk">Funk / groove</button>
+      <button data-filter="indie">Indie / modern</button>
+    </div>
+    <div class="count" id="count">36 artists</div>
+  </div>
+
+  <section class="grid" id="artistGrid" aria-label="Featured artists">
+    <article class="card" data-genre="classic">
+      <div class="art beatles"><small>THE SOUND OF A GENERATION</small><strong>The<br>Beatles</strong><span>Liverpool · Rock</span></div>
+      <div class="content"><div class="meta">Classic rock</div><h2>The Beatles</h2><p class="song">Start with: Come Together</p><div class="actions"><a class="listen" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=The+Beatles+Come+Together+official+music+video">▶ Listen on YouTube</a><span class="note">Feel & groove</span></div></div>
+    </article>
+    <article class="card" data-genre="classic">
+      <div class="art queen"><small>BIG SOUND · BIG IDEAS</small><strong>Queen</strong><span>London · Rock</span></div>
+      <div class="content"><div class="meta">Classic rock</div><h2>Queen</h2><p class="song">Start with: We Will Rock You</p><div class="actions"><a class="listen" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=Queen+We+Will+Rock+You+official+video">▶ Listen on YouTube</a><span class="note">Dynamics</span></div></div>
+    </article>
+    <article class="card" data-genre="alternative">
+      <div class="art nirvana"><small>LOUD · RAW · UNFILTERED</small><strong>Nirvana</strong><span>Seattle · Grunge</span></div>
+      <div class="content"><div class="meta">Alternative</div><h2>Nirvana</h2><p class="song">Start with: Smells Like Teen Spirit</p><div class="actions"><a class="listen" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=Nirvana+Smells+Like+Teen+Spirit+official+music+video">▶ Listen on YouTube</a><span class="note">Energy & control</span></div></div>
+    </article>
+    <article class="card" data-genre="classic">
+      <div class="art zeppelin"><small>THE ART OF THE GROOVE</small><strong>Led<br>Zeppelin</strong><span>London · Hard rock</span></div>
+      <div class="content"><div class="meta">Classic rock</div><h2>Led Zeppelin</h2><p class="song">Start with: When the Levee Breaks</p><div class="actions"><a class="listen" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=Led+Zeppelin+When+The+Levee+Breaks+official+audio">▶ Listen on YouTube</a><span class="note">Sound & feel</span></div></div>
+    </article>
+  </section>
+
+  <aside class="tip">
+    <div class="icon">✦</div><div><h3>Listen like a drummer</h3><p>First listen for enjoyment. Then listen again: Can you tap the beat? What is the drummer doing in the verse and chorus? Where does the energy change?</p></div>
+  </aside>
+</main>
+<footer class="site-footer">DRUMS BY SUMIT · KEEP LISTENING. KEEP LEARNING.</footer>
+<script>
+
+const moreArtists = [
+  ["Green Day","American Idiot","punk","California · Pop punk","Powerful punk energy","PUNK ROCK · BIG CHORUSES"],
+  ["Metallica","Enter Sandman","metal","California · Heavy metal","Heavy riffs & precision","HEAVY · PRECISE · POWERFUL"],
+  ["Red Hot Chili Peppers","Can't Stop","funk","California · Funk rock","Groove & ghost notes","FUNK · ROCK · GROOVE"],
+  ["Foo Fighters","The Pretender","alternative","Seattle · Alternative rock","Driving rock grooves","LOUD · MELODIC · DRIVING"],
+  ["AC/DC","Back in Black","classic","Australia · Hard rock","Straight-ahead rock feel","RIFFS THAT HIT HARD"],
+  ["Pink Floyd","Time","classic","London · Progressive rock","Space, dynamics & patience","ATMOSPHERIC · PROGRESSIVE"],
+  ["The Rolling Stones","Start Me Up","classic","London · Rock","Pocket & shuffle feel","THE ROCK ’N’ ROLL GROOVE"],
+  ["The Who","Baba O’Riley","classic","London · Rock","Big fills & transitions","POWER · FILLS · ATTITUDE"],
+  ["Deep Purple","Smoke on the Water","classic","Hertford · Hard rock","Classic rock phrasing","PIONEERS OF HARD ROCK"],
+  ["Black Sabbath","Paranoid","metal","Birmingham · Heavy metal","Heavy, deliberate grooves","THE ROOTS OF METAL"],
+  ["Guns N’ Roses","Sweet Child O’ Mine","classic","Los Angeles · Hard rock","Dynamic builds & feel","ATTITUDE · DYNAMICS"],
+  ["Aerosmith","Walk This Way","classic","Boston · Hard rock","Syncopation & pocket","BLUESY ROCK ENERGY"],
+  ["Bon Jovi","Livin’ on a Prayer","classic","New Jersey · Rock","Big arena-rock dynamics","MADE FOR THE ARENA"],
+  ["U2","Where the Streets Have No Name","alternative","Dublin · Rock","Steady pulse & atmosphere","SPACE · PULSE · BUILD"],
+  ["Oasis","Wonderwall","alternative","Manchester · Britpop","Simple, consistent time","BRITPOP CLASSICS"],
+  ["Radiohead","There There","alternative","Oxford · Alternative rock","Layered rhythms","EXPERIMENTAL · TEXTURAL"],
+  ["Pearl Jam","Even Flow","alternative","Seattle · Grunge","Loose, powerful playing","GRUNGE · RAW ENERGY"],
+  ["Soundgarden","Black Hole Sun","alternative","Seattle · Grunge","Odd phrasing & dynamics","DARK · HEAVY · TEXTURAL"],
+  ["Alice in Chains","Would?","alternative","Seattle · Grunge","Heavy half-time feel","DARK GROOVES"],
+  ["Linkin Park","In the End","alternative","California · Alternative rock","Electronic-rock precision","ROCK MEETS ELECTRONIC"],
+  ["Blink-182","All the Small Things","punk","California · Pop punk","Fast, tight pop-punk beats","FAST · FUN · TIGHT"],
+  ["The Offspring","The Kids Aren’t Alright","punk","California · Punk rock","Driving punk rhythms","PUNK ROCK DRIVE"],
+  ["Arctic Monkeys","Do I Wanna Know?","indie","Sheffield · Indie rock","Half-time groove & space","MODERN INDIE GROOVE"],
+  ["Muse","Hysteria","alternative","Devon · Alternative rock","Intensity & rhythmic control","BIG · CINEMATIC · INTENSE"],
+  ["The Strokes","Last Nite","indie","New York · Indie rock","Straight, minimal grooves","LEAN · RAW · DIRECT"],
+  ["The Killers","Mr. Brightside","indie","Las Vegas · Indie rock","Consistent energy","INDIE ANTHEMS"],
+  ["The Police","Message in a Bottle","funk","London · New wave rock","Reggae-influenced groove","SPACE · SYNCOPATION"],
+  ["Rush","Tom Sawyer","classic","Canada · Progressive rock","Odd meters & precision","PROGRESSIVE · TECHNICAL"],
+  ["The Doors","Break on Through","classic","Los Angeles · Psychedelic rock","Feel & rhythmic looseness","PSYCHEDELIC ROCK"],
+  ["Santana","Oye Como Va","funk","San Francisco · Latin rock","Latin percussion & groove","LATIN · ROCK · RHYTHM"],
+  ["Dire Straits","Sultans of Swing","classic","London · Rock","Subtle dynamics & pocket","DETAIL · FEEL · FINESSE"],
+  ["The White Stripes","Seven Nation Army","alternative","Detroit · Garage rock","Minimalism & impact","RAW · MINIMAL · BOLD"]
+];
+
+const artistGrid = document.getElementById('artistGrid');
+const makeCard = ([name, song, genre, origin, note, tagline]) => {
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.dataset.genre = genre;
+  const art = document.createElement('div');
+  art.className = 'art art-' + genre;
+  const small = document.createElement('small');
+  small.textContent = tagline;
+  const strong = document.createElement('strong');
+  strong.textContent = name;
+  const span = document.createElement('span');
+  span.textContent = origin;
+  art.append(small, strong, span);
+  const content = document.createElement('div');
+  content.className = 'content';
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  meta.textContent = ({classic:'Classic rock',alternative:'Alternative',metal:'Metal',punk:'Punk rock',funk:'Funk / groove',indie:'Indie / modern'})[genre];
+  const heading = document.createElement('h2');
+  heading.textContent = name;
+  const songLine = document.createElement('p');
+  songLine.className = 'song';
+  songLine.textContent = 'Start with: ' + song;
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  const link = document.createElement('a');
+  link.className = 'listen';
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' ' + song + ' official audio');
+  link.textContent = '▶ Listen on YouTube';
+  const tip = document.createElement('span');
+  tip.className = 'note';
+  tip.textContent = note;
+  actions.append(link, tip);
+  content.append(meta, heading, songLine, actions);
+  card.append(art, content);
+  return card;
+};
+moreArtists.forEach(artist => artistGrid.appendChild(makeCard(artist)));
+
+const buttons=[...document.querySelectorAll('[data-filter]')];
+const cards=[...document.querySelectorAll('.card')];
+const count=document.getElementById('count');
+buttons.forEach(button=>button.addEventListener('click',()=>{
+  buttons.forEach(b=>b.classList.toggle('active',b===button));
+  const filter=button.dataset.filter;
+  let visible=0;
+  cards.forEach(card=>{
+    const show=filter==='all'||card.dataset.genre===filter;
+    card.hidden=!show;
+    if(show) visible++;
+  });
+  count.textContent=visible+' artist'+(visible===1?'':'s');
+}));
+
+</script>
+</body>
+</html>

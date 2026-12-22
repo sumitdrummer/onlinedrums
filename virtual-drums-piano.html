@@ -11,7 +11,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
-.wrap{max-width:920px;margin:0 auto;padding:18px 0 40px}
+.wrap{max-width:920px;margin:0 auto;padding:84px 0 40px}
 .back{display:inline-block;color:var(--muted);text-decoration:none;font-weight:500;padding:8px 0}
 .back:hover,.back:focus-visible{color:var(--brass)}
 h1{font-size:clamp(1.9rem,6vw,3.2rem);line-height:1.05;margin:10px 0 8px;font-weight:800}
@@ -46,7 +46,7 @@ p.sub{color:var(--muted);margin:0 0 20px;max-width:60ch;line-height:1.5}
 :root{--gold:#E8AC2E;--gold-hi:#F2C955;--paper:#F5F2ED;--paper-dim:#cfc9bd}
 body{padding-top:calc(env(safe-area-inset-top) + 64px)}
 nav#nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:12px clamp(20px,5vw,60px);background:rgba(10,9,8,.88);box-shadow:0 1px 0 var(--line)}
-.nav-logo{display:flex;align-items:baseline;gap:8px;font-family:'Anton',sans-serif;font-size:20px;letter-spacing:.02em;color:var(--paper);text-decoration:none}
+.nav-logo{display:flex;align-items:baseline;gap:8px;font-family:'Inter',sans-serif;font-weight:800;font-size:20px;letter-spacing:.02em;color:var(--paper);text-decoration:none}
 .nav-logo span{color:var(--gold)}
 .nav-links{display:flex;gap:clamp(14px,3vw,32px);list-style:none;margin:0;padding:0;font-size:14px;font-weight:600}
 .nav-links a{text-decoration:none;color:var(--paper-dim);position:relative;padding-bottom:3px;transition:color .2s ease}
@@ -108,6 +108,7 @@ body{padding-top:calc(env(safe-area-inset-top) + 96px)}
 .btn-main{font:inherit;font-weight:800;color:#171108;background:linear-gradient(135deg,var(--brass-hi),var(--brass));border:0;border-radius:999px;padding:11px 26px;cursor:pointer;min-height:44px}
 .cof{text-align:center}.cof svg{width:100%;max-width:420px;height:auto}.cof g{cursor:pointer}
 </style>
+<link rel="stylesheet" href="clean.css"/>
 </head>
 <body>
 <nav id="nav">
@@ -118,13 +119,14 @@ body{padding-top:calc(env(safe-area-inset-top) + 96px)}
 <li><a href="metronome.html">Metronome</a></li>
 <li><a href="practice.html">Drum Library</a></li>
 <li><a aria-current="page" class="active" href="virtual-drums-piano.html">Virtual Instruments</a></li>
+<li><a href="inspiration.html">Inspiration</a></li>
 <li><a href="students.html">Students</a></li>
 <li><a href="contact.html">Contact</a></li>
 </ul>
 <a class="nav-cta" href="mailto:sumitsehrawatmusic@gmail.com?subject=Drum%20classes%20enquiry">Email Me</a>
 </nav>
 <div class="wrap">
-<h1 class="sr-only">Virtual drums, piano &amp; guitar</h1>
+<h1>Virtual <span style="color:var(--brass)">Instruments</span></h1>
 <p class="sub">A virtual kit for your practice sessions. Tap the drums, piano keys, piano chords or guitar chords, or use your computer keyboard. Headphones recommended.</p>
 <div class="tabs" role="tablist">
 <button aria-selected="true" class="tab" id="t-drums" role="tab">Drums</button>
@@ -702,5 +704,6 @@ body{padding-top:calc(env(safe-area-inset-top) + 96px)}
   setMode("drums");
 })();
 </script>
+<footer class="site-footer">DRUMS BY SUMIT · <a href="inspiration.html">INSPIRATION</a> · KEEP LISTENING. KEEP LEARNING.</footer>
 </body>
 </html>
