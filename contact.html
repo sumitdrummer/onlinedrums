@@ -1780,20 +1780,34 @@ revealEls.forEach(el => io.observe(el));
       opts.signal=c.signal;
       return fetch(url,opts).then(function(r){ clearTimeout(t); return r; },function(e){ clearTimeout(t); throw e; });
     }
-    // 1) Save to Supabase (fast, reliable)
+    // Send email notification through Google Apps Script.
+    // no-cors is used because Google's web app redirects across origins;
+    // the browser cannot read its response, but can submit the form data.
+    var EMAIL_SCRIPT="https://script.google.com/macros/s/AKfycbzsuHa76yk7qQbsvxdLuq7XDXXpiP5IXrfl2hIxcvlkDUOjLcvY_3-F6O1yAuR81AsF2Q/exec";
+    function sendEmailNotification(){
+      return fetch(EMAIL_SCRIPT,{
+        method:"POST",
+        mode:"no-cors",
+        body:new URLSearchParams({name:data["Name"],phone:data["Contact number"],email:data["Email"],experience:data["Past experience"],message:data["Message"]})
+      });
+    }
+
+    // 1) Save to Supabase (the permanent enquiry record)
     var SB="https://imehuukqfbqsuiehezat.supabase.co", KEY="sb_publishable_owAuQfrkTxuBB6YjPRcdyA_Ee7Cg2aq";
     var row={name:n,phone:ph,email:data["Email"]||null,experience:ex,message:data["Message"]||null};
     withTimeout(SB+"/rest/v1/enquiries",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Prefer":"return=minimal"},body:JSON.stringify(row)},10000)
       .then(function(r){ if(!r.ok){ return r.text().then(function(t){ console.error("Supabase error",r.status,t); throw new Error("sb"); }); } return true; })
       .then(function(){
-        // Also send a copy to Gmail (in background, does not block the visitor)
-        withTimeout("https://formsubmit.co/ajax/sumitsehrawatmusic@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(data)},15000).catch(function(e){ console.warn("Email copy failed",e); });
-        return true;
+        // Send the Gmail notification after the enquiry is safely stored.
+        return sendEmailNotification().catch(function(e){
+          console.warn("Google Apps Script email request failed",e);
+          return true; // Supabase has the enquiry, so don't lose it.
+        });
       })
-      .catch(function(){
-        // 2) Backup: FormSubmit email
-        return withTimeout("https://formsubmit.co/ajax/sumitsehrawatmusic@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(data)},10000)
-          .then(function(r){ return r.json().then(function(j){ if(!r.ok||j.success===false||j.success==="false") throw new Error("fs"); return true; }); });
+      .catch(function(e){
+        // If Supabase is unavailable, still attempt the Gmail notification.
+        console.error("Supabase save failed; trying email notification",e);
+        return sendEmailNotification();
       })
       .then(function(){ f.reset(); say("Thank you! Your message has been sent. I will contact you soon.","ok"); })
       .catch(function(e){ console.error("Send failed",e); say("Sorry, it could not be sent. Please use the Email button below or message me on Instagram.","err"); })
