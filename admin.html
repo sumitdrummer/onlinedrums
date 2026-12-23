@@ -16,9 +16,9 @@
     --panel: #17140f;
     --line: #332c1e;
     --line-lo: #221e16;
-    --gold: #E8AC2E;
-    --gold-hi: #F2C955;
-    --gold-dim: #b98a24;
+    --gold: #D32F45;
+    --gold-hi: #F06A7A;
+    --gold-dim: #A61E33;
     --paper: #F5F2ED;
     --paper-dim: #cfc9bd;
     --ease-snap: cubic-bezier(.34,1.56,.64,1);
@@ -35,7 +35,7 @@
     -webkit-font-smoothing: antialiased;
   }
   a{ color: inherit; }
-  ::selection{ background: var(--gold); color: #17140d; }
+  ::selection{ background: var(--gold); color: #ffffff; }
   :focus-visible{ outline: 2px solid var(--gold-hi); outline-offset: 3px; border-radius: 4px; }
 
   .grain{
@@ -119,8 +119,8 @@
   .btn-primary{
     position: relative;
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    background: linear-gradient(135deg, var(--gold-hi) 0%, var(--gold) 55%, var(--gold-dim) 100%);
-    color: #17140d;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold) 55%, var(--gold-dim) 100%);
+    color: #ffffff;
     font-weight: 800;
     font-size: 15px;
     padding: 14px 26px;
@@ -128,9 +128,9 @@
     border: none;
     cursor: pointer;
     transition: transform 0.25s var(--ease-snap), box-shadow 0.25s var(--ease-soft);
-    box-shadow: 0 8px 20px -8px rgba(232,172,46,0.5);
+    box-shadow: 0 8px 20px -8px rgba(211,47,69,0.5);
   }
-  .btn-primary:hover{ transform: translateY(-2px); box-shadow: 0 14px 32px -8px rgba(232,172,46,0.7); }
+  .btn-primary:hover{ transform: translateY(-2px); box-shadow: 0 14px 32px -8px rgba(211,47,69,0.7); }
   .btn-primary:disabled{ opacity: 0.6; cursor: not-allowed; transform: none; }
 
   .admin-card{
@@ -195,8 +195,27 @@
     .admin-field.full{ grid-column: auto; }
     .admin-row{ align-items: flex-start; }
   }
+  .tabs{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:24px; }
+  .tab{ background:#0d0c0a; color:var(--paper-dim); border:1px solid var(--line); border-radius:10px; padding:12px 6px; font:700 14px 'Inter',sans-serif; cursor:pointer; }
+  .tab.on{ background:var(--gold); border-color:var(--gold); color:#ffffff; }
+  @media (max-width:600px){ .tabs{ grid-template-columns:1fr 1fr; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{ --bg-1:#0c0e12; --panel:#151922; --line:#29303b; --line-lo:#20262f; --paper:#f5f7fb; --paper-dim:#a6adbb; }
+  .grain,.eyebrow{ display:none; }
+  nav{ background:#0c0e12; backdrop-filter:none; box-shadow:none; border-bottom:1px solid var(--line); }
+  .nav-logo{ font:900 14px 'Inter',sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+  .container{ width:min(760px,92vw); }
+  .section-title{ font:800 34px 'Inter',sans-serif; text-transform:none; letter-spacing:-.03em; }
+  .section-title .accent{ background:none; color:inherit; }
+  .admin-card{ border-radius:12px; }
+  .admin-card h3{ color:var(--paper); }
+  .admin-field input,.admin-field textarea,.admin-field select,.admin-mini,.tab,.admin-thumb{ background-color:#0c0e12; border-radius:8px; }
+  .btn-primary{ background:var(--gold); border-radius:8px; box-shadow:none; font-weight:600; }
+  .btn-primary:hover{ transform:none; box-shadow:none; background:#b9263a; }
+  .tab.on{ background:var(--gold); }
+</style>
 </head>
 <body>
 <div class="grain"></div>
@@ -224,9 +243,17 @@
 
     <div class="admin-card" id="adminManagerCard" hidden>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px">
-        <h3 style="margin:0">Manage Practice Resources</h3>
+        <h3 style="margin:0">Admin Panel</h3>
         <button class="admin-mini" id="adminSignOut" type="button">Sign out</button>
       </div>
+      <div class="tabs">
+        <button type="button" class="tab on" data-tab="practice">Practice</button>
+        <button type="button" class="tab" data-tab="students">Students</button>
+        <button type="button" class="tab" data-tab="videos">Performances</button>
+        <button type="button" class="tab" data-tab="posters">Posters</button>
+      </div>
+      <section data-panel="practice">
+      <h3>Practice Resources</h3>
       <form id="resourceForm">
         <input id="resourceId" type="hidden">
         <div class="admin-form">
@@ -245,7 +272,8 @@
       <h3 style="margin-top:28px">Published and draft resources</h3>
       <div id="adminResourceList" class="admin-list"></div>
 
-      <div style="margin-top:36px;padding-top:26px;border-top:1px solid var(--line)">
+      </section>
+      <section data-panel="students" hidden>
         <h3>Manage Students</h3>
         <form id="studentForm">
           <input type="hidden" id="studentId">
@@ -259,9 +287,10 @@
           <div id="studentMessage" class="admin-message" role="status"></div>
         </form>
         <div id="adminStudentList" class="admin-list"></div>
-      </div>
+      
 
-      <div style="margin-top:36px;padding-top:26px;border-top:1px solid var(--line)">
+      </section>
+      <section data-panel="videos" hidden>
         <h3>Manage Student Videos</h3>
         <form id="videoForm">
           <input type="hidden" id="videoId">
@@ -275,19 +304,20 @@
           <div id="videoMessage" class="admin-message" role="status"></div>
         </form>
         <div id="adminVideoList" class="admin-list"></div>
-      </div>
-      <div style="margin-top:36px;padding-top:26px;border-top:1px solid var(--line)">
+      
+      </section>
+      <section data-panel="posters" hidden>
         <h3>Manage Band Posters</h3>
         <form id="posterForm">
           <div class="admin-form">
             <div class="admin-field"><label for="posterTitle">Poster title</label><input id="posterTitle" maxlength="100" required placeholder="e.g. Pickels Band live"></div>
-            <div class="admin-field"><label for="posterFile">Poster image</label><input id="posterFile" type="file" accept="image/jpeg,image/png,image/webp" required></div>
+            <div class="admin-field"><label for="posterFile">Poster image</label><input id="posterFile" type="file" accept="image/jpeg,image/png,image/webp"><small style="color:var(--paper-dim)">While editing, leave empty to keep the current image.</small></div>
           </div>
-          <div class="admin-actions"><button class="btn-primary" id="posterSubmit" type="submit">Upload poster</button></div>
+          <div class="admin-actions"><button class="btn-primary" id="posterSubmit" type="submit">Upload poster</button><button class="admin-mini" id="posterCancel" type="button" hidden>Cancel edit</button></div>
           <div id="posterMessage" class="admin-message" role="status"></div>
         </form>
         <div id="adminPosterList" class="admin-list"></div>
-      </div>
+      </section>
 
     </div>
   </div>
@@ -313,6 +343,11 @@
   const studentForm = document.getElementById('studentForm');
   const studentMessage = document.getElementById('studentMessage');
   const adminStudentList = document.getElementById('adminStudentList');
+
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+    document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t.dataset.tab);
+  }));
 
   if(!window.supabase) return;
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -678,38 +713,66 @@
   const posterForm = document.getElementById('posterForm');
   const posterMessage = document.getElementById('posterMessage');
   const posterList = document.getElementById('adminPosterList');
+  let postersById = {}, editPoster = null;
+  function resetPosterForm(){
+    posterForm.reset(); editPoster = null;
+    document.getElementById('posterSubmit').textContent = 'Upload poster';
+    document.getElementById('posterCancel').hidden = true;
+  }
+  document.getElementById('posterCancel').addEventListener('click', () => { resetPosterForm(); message(posterMessage, ''); });
   async function loadAdminPosters(){
     const {data, error} = await client.from('gig_posters').select('*').order('created_at', {ascending: false});
     if(error){ posterList.textContent = 'Unable to load posters: ' + error.message; return; }
-    posterList.innerHTML = data.length ? data.map(p => `<div class="admin-row"><div class="admin-row-main"><img class="admin-thumb" src="${escapeHTML(p.image_url)}" alt=""><strong>${escapeHTML(p.title)}</strong></div><button class="admin-mini" type="button" data-pdelete="${p.id}" data-path="${escapeHTML(p.storage_path)}">Delete</button></div>`).join('') : '<div class="cloud-status">No posters yet.</div>';
+    postersById = Object.fromEntries((data || []).map(p => [p.id, p]));
+    posterList.innerHTML = data.length ? data.map(p => `<div class="admin-row"><div class="admin-row-main"><img class="admin-thumb" src="${escapeHTML(p.image_url)}" alt=""><strong>${escapeHTML(p.title)}</strong></div><div class="admin-row-actions"><button class="admin-mini" type="button" data-pedit="${p.id}">Edit</button><button class="admin-mini" type="button" data-pdelete="${p.id}" data-path="${escapeHTML(p.storage_path)}">Delete</button></div></div>`).join('') : '<div class="cloud-status">No posters yet.</div>';
   }
   posterForm.addEventListener('submit', async e => {
     e.preventDefault();
     const file = document.getElementById('posterFile').files[0];
     const title = document.getElementById('posterTitle').value.trim();
-    if(!title || !file || !file.type.startsWith('image/')){ message(posterMessage, 'Enter a title and choose an image.', true); return; }
-    if(file.size > 20 * 1024 * 1024){ message(posterMessage, 'Image must be smaller than 20 MB.', true); return; }
+    const old = editPoster;
+    if(!title || (!old && !file) || (file && !file.type.startsWith('image/'))){ message(posterMessage, 'Enter a title and choose an image.', true); return; }
+    if(file && file.size > 20 * 1024 * 1024){ message(posterMessage, 'Image must be smaller than 20 MB.', true); return; }
     const btn = document.getElementById('posterSubmit');
-    btn.disabled = true; message(posterMessage, 'Uploading…');
+    btn.disabled = true; message(posterMessage, 'Saving…');
     try{
-      const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-      const path = `posters/${crypto.randomUUID()}.${ext}`;
-      const {error: upErr} = await client.storage.from(BUCKET).upload(path, file, {contentType: file.type});
-      if(upErr) throw upErr;
-      const image_url = client.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-      const {error} = await client.from('gig_posters').insert({title, image_url, storage_path: path});
-      if(error){ await client.storage.from(BUCKET).remove([path]); throw error; }
-      posterForm.reset(); message(posterMessage, 'Poster uploaded.');
+      const fields = {title};
+      if(file){
+        const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+        const path = `posters/${crypto.randomUUID()}.${ext}`;
+        const {error: upErr} = await client.storage.from(BUCKET).upload(path, file, {contentType: file.type});
+        if(upErr) throw upErr;
+        fields.storage_path = path;
+        fields.image_url = client.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+      }
+      const {error} = old
+        ? await client.from('gig_posters').update(fields).eq('id', old.id).select().single()
+        : await client.from('gig_posters').insert(fields);
+      if(error){ if(file) await client.storage.from(BUCKET).remove([fields.storage_path]); throw error; }
+      if(old && file) await client.storage.from(BUCKET).remove([old.storage_path]);
+      resetPosterForm(); message(posterMessage, old ? 'Poster updated.' : 'Poster uploaded.');
       await loadAdminPosters();
     }catch(err){ message(posterMessage, err.message || 'Something went wrong.', true); }
     finally{ btn.disabled = false; }
   });
   posterList.addEventListener('click', async e => {
+    const edit = e.target.closest('[data-pedit]');
+    if(edit){
+      resetPosterForm();
+      editPoster = postersById[edit.dataset.pedit];
+      document.getElementById('posterTitle').value = editPoster.title;
+      document.getElementById('posterSubmit').textContent = 'Save changes';
+      document.getElementById('posterCancel').hidden = false;
+      message(posterMessage, 'Editing: ' + editPoster.title);
+      posterForm.scrollIntoView({behavior: 'smooth', block: 'center'});
+      return;
+    }
     const del = e.target.closest('[data-pdelete]');
     if(!del || !confirm('Delete this poster?')) return;
     const {error} = await client.from('gig_posters').delete().eq('id', del.dataset.pdelete);
     if(error){ message(posterMessage, error.message, true); return; }
     await client.storage.from(BUCKET).remove([del.dataset.path]);
+    if(editPoster && editPoster.id === del.dataset.pdelete) resetPosterForm();
     message(posterMessage, 'Poster deleted.');
     await loadAdminPosters();
   });
