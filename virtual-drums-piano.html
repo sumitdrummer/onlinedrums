@@ -137,6 +137,22 @@ body{padding-top:calc(env(safe-area-inset-top) + 96px)}
 </div>
 <div class="stage">
 <div aria-labelledby="t-drums" class="kit" id="drums" role="tabpanel"></div>
+<div id="dm" class="dm">
+<div class="dm-top"><button type="button" id="dm-play">▶ Play</button><button type="button" id="dm-clear">Clear</button>
+<label>Tempo <input type="range" id="dm-bpm" min="40" max="220" value="90"> <b id="dm-val">90</b> BPM</label></div>
+<div class="dm-scroll"><div id="dm-grid"></div></div></div>
+<style>
+.dm{margin:14px 0;color:var(--text)}.dm[hidden]{display:none}
+.dm-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.dm button{background:var(--panel-hi);color:var(--text);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+#dm-play,#dm-clear{padding:10px 16px;font-size:15px}
+.dm-scroll{overflow-x:auto}
+.dm-row{display:grid;grid-template-columns:58px repeat(16,minmax(24px,1fr));gap:3px;margin-bottom:3px;min-width:500px;font-size:12px;align-items:center;text-align:center}
+.dm-row button{height:30px;padding:0;border-radius:5px}
+.dm-row button:nth-of-type(4n+1){border-color:var(--muted)}
+.dm-row button[aria-pressed="true"]{background:var(--brass)}
+.dm-row .now{outline:2px solid var(--text)}
+</style>
 <div aria-labelledby="t-piano" class="pscroll" hidden="" id="piano-wrap" role="tabpanel"><div class="piano" id="piano"></div></div>
 <div class="guitar pchords" hidden="" id="pchord-wrap">
 <h2 class="g-title">Piano chords</h2>
@@ -351,6 +367,38 @@ body{padding-top:calc(env(safe-area-inset-top) + 96px)}
     var g=e.target.getAttribute&&e.target.getAttribute("data-id");
     if(g&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); play(byId(g),0.9); }
   });
+
+  /* ---- 1-bar drum machine, 16 semiquavers ---- */
+  var dmOn=false, dmStep=0, dmNext=0, dmTimer=null, dmPat={};
+  var dmRows=[["crash","Crash"],["ride","Ride"],["ohat","Open HH"],["hat","Hi-hat"],["tom1","Tom 1"],["tom2","Tom 2"],["snare","Snare"],["floor","Floor"],["kick","Kick"]];
+  var dmStart={hat:[0,2,4,6,8,10,12,14],snare:[4,12],kick:[0,8,10]};
+  var dmGrid=document.getElementById("dm-grid"), dmBtn=document.getElementById("dm-play"), dmBpm=document.getElementById("dm-bpm");
+  var head=document.createElement("div"); head.className="dm-row"; head.innerHTML="<span></span>";
+  for(var h=0;h<16;h++) head.innerHTML+="<span>"+[h/4+1,"e","&amp;","a"][h%4]+"</span>";
+  dmGrid.appendChild(head);
+  dmRows.forEach(function(r){
+    var row=document.createElement("div"); row.className="dm-row"; row.innerHTML="<span>"+r[1]+"</span>"; dmPat[r[0]]=[];
+    for(var i=0;i<16;i++)(function(i){
+      var b=document.createElement("button"); b.type="button"; b.setAttribute("data-step",i); b.setAttribute("aria-label",r[1]+" step "+(i+1));
+      dmPat[r[0]][i]=(dmStart[r[0]]||[]).indexOf(i)>=0; b.setAttribute("aria-pressed",dmPat[r[0]][i]);
+      b.onclick=function(){ dmPat[r[0]][i]=!dmPat[r[0]][i]; b.setAttribute("aria-pressed",dmPat[r[0]][i]); };
+      row.appendChild(b);
+    })(i);
+    dmGrid.appendChild(row);
+  });
+  function dmMark(n){ var x=dmGrid.querySelectorAll("button"); for(var i=0;i<x.length;i++) x[i].classList.toggle("now",+x[i].getAttribute("data-step")===n); }
+  function dmTick(){
+    while(dmNext<ctx.currentTime+0.1){
+      var st=dmStep, t=dmNext;
+      dmRows.forEach(function(r){ if(dmPat[r[0]][st] && !sample(r[0],t,0.9)) sounds[r[0]](t,0.9); });
+      (function(st){ setTimeout(function(){ if(dmOn) dmMark(st); },Math.max(0,(t-ctx.currentTime)*1000)); })(st);
+      dmNext+=15/+dmBpm.value; dmStep=(st+1)%16;
+    }
+  }
+  function dmStop(){ dmOn=false; clearInterval(dmTimer); dmMark(-1); dmBtn.textContent="▶ Play"; }
+  dmBtn.onclick=function(){ if(dmOn){ dmStop(); return; } audio(); dmOn=true; dmStep=0; dmNext=ctx.currentTime+0.06; dmBtn.textContent="■ Stop"; dmTick(); dmTimer=setInterval(dmTick,25); };
+  dmBpm.oninput=function(){ document.getElementById("dm-val").textContent=dmBpm.value; };
+  document.getElementById("dm-clear").onclick=function(){ dmRows.forEach(function(r){ for(var i=0;i<16;i++) dmPat[r[0]][i]=false; }); var x=dmGrid.querySelectorAll("button"); for(var i=0;i<x.length;i++) x[i].setAttribute("aria-pressed","false"); };
 
   /* ---- piano ---- */
   var names=["C","D","E","F","G","A","B"], semis=[0,2,4,5,7,9,11], blackAfter={0:1,1:3,3:6,4:8,5:10};
@@ -711,7 +759,7 @@ body{padding-top:calc(env(safe-area-inset-top) + 96px)}
   var mode="drums", tD=document.getElementById("t-drums"), tP=document.getElementById("t-piano"), tG=document.getElementById("t-guitar"), gw=document.getElementById("guitar-wrap"), pcw=document.getElementById("pchord-wrap"),
       pw=document.getElementById("piano-wrap"), hint=document.getElementById("hint");
   function setMode(m){
-    mode=m; if(m!=="guitar"&&window.__stopSm) window.__stopSm(); kit.hidden=(m!=="drums"); pw.hidden=(m!=="piano"); pcw.hidden=(m!=="piano"); gw.hidden=(m!=="guitar");
+    mode=m; if(m!=="guitar"&&window.__stopSm) window.__stopSm(); kit.hidden=(m!=="drums"); document.getElementById("dm").hidden=(m!=="drums"); if(m!=="drums") dmStop(); pw.hidden=(m!=="piano"); pcw.hidden=(m!=="piano"); gw.hidden=(m!=="guitar");
     tD.setAttribute("aria-selected",m==="drums"); tP.setAttribute("aria-selected",m==="piano"); tG.setAttribute("aria-selected",m==="guitar");
     hint.textContent = m==="drums"
       ? "Computer keys: F kick, J snare, K hi-hat, L open hi-hat, U and I toms, O floor tom, Q crash, W ride. On iPhone, turn off the silent switch to hear sound."
