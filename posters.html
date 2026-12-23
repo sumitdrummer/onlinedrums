@@ -97,13 +97,35 @@ html body .card, html body [class$="-card"]{ box-shadow:none; }
 }
 .site-footer a{ color:inherit; text-decoration:none; }
 .site-footer a:hover{ color:var(--gold); }
+
+/* ---- phone & tablet: Menu button, all links visible, no sliding ---- */
+html body .menu-btn{ display:none; }
+@media (max-width:1099px){
+  html body nav#nav{ flex-wrap:wrap; gap:0 12px; padding:12px 16px; }
+  html body .menu-btn{ display:block; background:var(--panel); color:var(--paper); border:1px solid var(--line); border-radius:8px; padding:9px 14px; font:600 13px 'Inter',sans-serif; cursor:pointer; }
+  html body nav#nav.menu-open{ background:#0c0e12; }
+  html body nav#nav .nav-links{ display:none; order:3; width:100%; grid-template-columns:1fr 1fr; gap:8px; overflow:visible; white-space:normal; padding:12px 0 2px; max-height:75vh; overflow-y:auto; }
+  html body nav#nav.menu-open .nav-links{ display:grid; }
+  html body nav#nav .nav-links a{ display:block; padding:12px; border:1px solid var(--line); border-radius:8px; font-size:13px; text-align:center; }
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <nav id="nav">
   <a class="nav-logo" href="index.html">Drums <span>by Sumit</span></a>
-  <ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="practice.html">Drum Library</a></li><li><a href="students.html">Students</a></li><li><a href="inspiration.html">Inspiration</a></li><li><a class="active" href="posters.html">Wall of Legends</a></li></ul>
+  <button class="menu-btn" type="button" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('menu-open'))">&#9776; Menu</button>
+<ul aria-label="Main navigation" class="nav-links">
+<li><a href="index.html">Home</a></li>
+<li><a href="about.html">About</a></li>
+<li><a href="metronome.html">Metronome</a></li>
+<li><a href="practice.html">Drum Library</a></li>
+<li><a href="virtual-drums-piano.html">Virtual Instruments</a></li>
+<li><a href="inspiration.html">Inspiration</a></li>
+<li><a href="students.html">Students</a></li>
+<li><a href="contact.html">Contact</a></li>
+<li><a class="active" href="posters.html">Wall of Legends</a></li>
+</ul>
 </nav>
 <main>
   <h1>Wall of Legends</h1>

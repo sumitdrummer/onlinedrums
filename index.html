@@ -972,13 +972,14 @@
   .cloud-status{grid-column:1/-1;color:var(--paper-dim);padding:22px;border:1px dashed var(--line);border-radius:12px;text-align:center}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="clean.css"/>
+<link rel="stylesheet" href="clean.css?v=2"/>
 </head>
 <body>
 <div class="grain"></div>
 <div class="cursor-glow" id="cursorGlow"></div>
 <nav id="nav">
 <a class="nav-logo" href="index.html">DRUMS<span>BY SUMIT</span></a>
+<button class="menu-btn" type="button" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('menu-open'))">&#9776; Menu</button>
 <ul aria-label="Main navigation" class="nav-links">
 <li><a aria-current="page" class="active" href="index.html">Home</a></li>
 <li><a href="about.html">About</a></li>
@@ -988,6 +989,7 @@
 <li><a href="inspiration.html">Inspiration</a></li>
 <li><a href="students.html">Students</a></li>
 <li><a href="contact.html">Contact</a></li>
+<li><a href="posters.html">Wall of Legends</a></li>
 </ul>
 <a class="nav-cta" href="mailto:sumitsehrawatmusic@gmail.com?subject=Drum%20classes%20enquiry">Email Me</a>
 <button aria-label="Open menu" class="nav-burger" id="burgerBtn">
