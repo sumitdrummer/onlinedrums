@@ -276,6 +276,19 @@
         </form>
         <div id="adminVideoList" class="admin-list"></div>
       </div>
+      <div style="margin-top:36px;padding-top:26px;border-top:1px solid var(--line)">
+        <h3>Manage Band Posters</h3>
+        <form id="posterForm">
+          <div class="admin-form">
+            <div class="admin-field"><label for="posterTitle">Poster title</label><input id="posterTitle" maxlength="100" required placeholder="e.g. Pickels Band live"></div>
+            <div class="admin-field"><label for="posterFile">Poster image</label><input id="posterFile" type="file" accept="image/jpeg,image/png,image/webp" required></div>
+          </div>
+          <div class="admin-actions"><button class="btn-primary" id="posterSubmit" type="submit">Upload poster</button></div>
+          <div id="posterMessage" class="admin-message" role="status"></div>
+        </form>
+        <div id="adminPosterList" class="admin-list"></div>
+      </div>
+
     </div>
   </div>
 </main>
@@ -323,6 +336,7 @@
       loadAdminResources();
       loadAdminStudents();
       loadAdminVideos();
+      loadAdminPosters();
     }
   }
 
@@ -657,6 +671,47 @@
     if(document.getElementById('videoId').value === del.dataset.vdelete) resetVideoForm();
     message(videoMessage, 'Video deleted.');
     await loadAdminVideos();
+  });
+
+
+  /* ---------- Band posters ---------- */
+  const posterForm = document.getElementById('posterForm');
+  const posterMessage = document.getElementById('posterMessage');
+  const posterList = document.getElementById('adminPosterList');
+  async function loadAdminPosters(){
+    const {data, error} = await client.from('gig_posters').select('*').order('created_at', {ascending: false});
+    if(error){ posterList.textContent = 'Unable to load posters: ' + error.message; return; }
+    posterList.innerHTML = data.length ? data.map(p => `<div class="admin-row"><div class="admin-row-main"><img class="admin-thumb" src="${escapeHTML(p.image_url)}" alt=""><strong>${escapeHTML(p.title)}</strong></div><button class="admin-mini" type="button" data-pdelete="${p.id}" data-path="${escapeHTML(p.storage_path)}">Delete</button></div>`).join('') : '<div class="cloud-status">No posters yet.</div>';
+  }
+  posterForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const file = document.getElementById('posterFile').files[0];
+    const title = document.getElementById('posterTitle').value.trim();
+    if(!title || !file || !file.type.startsWith('image/')){ message(posterMessage, 'Enter a title and choose an image.', true); return; }
+    if(file.size > 20 * 1024 * 1024){ message(posterMessage, 'Image must be smaller than 20 MB.', true); return; }
+    const btn = document.getElementById('posterSubmit');
+    btn.disabled = true; message(posterMessage, 'Uploading…');
+    try{
+      const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+      const path = `posters/${crypto.randomUUID()}.${ext}`;
+      const {error: upErr} = await client.storage.from(BUCKET).upload(path, file, {contentType: file.type});
+      if(upErr) throw upErr;
+      const image_url = client.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+      const {error} = await client.from('gig_posters').insert({title, image_url, storage_path: path});
+      if(error){ await client.storage.from(BUCKET).remove([path]); throw error; }
+      posterForm.reset(); message(posterMessage, 'Poster uploaded.');
+      await loadAdminPosters();
+    }catch(err){ message(posterMessage, err.message || 'Something went wrong.', true); }
+    finally{ btn.disabled = false; }
+  });
+  posterList.addEventListener('click', async e => {
+    const del = e.target.closest('[data-pdelete]');
+    if(!del || !confirm('Delete this poster?')) return;
+    const {error} = await client.from('gig_posters').delete().eq('id', del.dataset.pdelete);
+    if(error){ message(posterMessage, error.message, true); return; }
+    await client.storage.from(BUCKET).remove([del.dataset.path]);
+    message(posterMessage, 'Poster deleted.');
+    await loadAdminPosters();
   });
 
   client.auth.getSession().then(({data}) => showAuthState(data.session));

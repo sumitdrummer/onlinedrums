@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wall of Legends | Drums by Sumit</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap">
+<style>
+body{margin:0;overflow-x:hidden}
+main{max-width:1180px;margin:0 auto;padding:110px 4vw 60px}
+h1{font-size:clamp(34px,6vw,56px);margin:0 0 6px}
+.sub{color:var(--paper-dim);margin:0 0 30px}
+#wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px;align-items:start}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+figure img{display:block;width:100%;height:auto}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px}
+figcaption a{background:var(--gold);color:#17130b;padding:8px 14px;border-radius:8px;font-weight:600;font-size:13px;text-decoration:none}
+</style>
+<style>
+/* ============================================================
+   DRUMS BY SUMIT — shared clean theme
+   Loaded last on every page. Simple, calm, readable.
+   ============================================================ */
+html:root{
+  --bg-0:#0a0c10; --bg-1:#0c0e12; --bg-2:#11141a; --bg-3:#151922;
+  --panel:#151922; --line:#29303b; --line-lo:#20262f;
+  --gold:#e7b75a; --gold-hi:#f0c874; --gold-dim:#b98f3f; --bronze:#3a4150;
+  --paper:#f5f7fb; --paper-dim:#a6adbb;
+  --shadow:rgba(0,0,0,.35);
+  /* aliases used by the Inspiration page */
+  --bg:#0c0e12; --text:#f5f7fb; --muted:#a6adbb; --accent:#e7b75a;
+  --brass:#e7b75a; --brass-hi:#f0c874; --panel-hi:#1b212c;
+}
+
+/* ---- calm the page: no grain, no glow, no scroll reveals ---- */
+html body .grain, html body .cursor-glow{ display:none !important; }
+html body .reveal{ opacity:1 !important; transform:none !important; filter:none !important; transition:none !important; }
+html{ scroll-behavior:auto; }
+html body{
+  background:var(--bg-1); color:var(--paper);
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  line-height:1.5;
+}
+html body ::selection{ background:var(--gold); color:#17130b; }
+
+/* ---- navigation: same simple bar on every page ---- */
+html body nav#nav{
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  display:flex; align-items:center; justify-content:space-between; gap:18px;
+  padding:16px max(4vw,calc((100% - 1180px)/2));
+  background:rgba(12,14,18,.96);
+  border-bottom:1px solid var(--line); box-shadow:none;
+  backdrop-filter:none;
+}
+html body nav#nav.scrolled{ padding-top:16px; padding-bottom:16px; background:rgba(12,14,18,.96); box-shadow:none; }
+html body .nav-logo{
+  font-family:'Inter',sans-serif; font-weight:900; font-size:14px;
+  letter-spacing:.12em; text-transform:uppercase; text-decoration:none;
+  color:var(--paper); display:flex; gap:6px; align-items:baseline; white-space:nowrap;
+}
+html body .nav-logo span{ color:var(--gold); }
+html body .nav-links{ gap:clamp(12px,2vw,24px); font-size:13px; font-weight:500; }
+html body .nav-links a{ color:var(--paper-dim); padding-bottom:0; text-decoration:none; transition:color .15s; }
+html body .nav-links a::after{ display:none; }
+html body .nav-links a:hover{ color:var(--paper); }
+html body .nav-links a.active, html body .nav-links a[aria-current="page"]{ color:var(--gold); }
+html body .nav-cta{ display:none !important; }
+html body .nav-burger, html body .mobile-menu{ display:none !important; }
+@media (max-width:859px){
+  html body nav#nav{ flex-wrap:wrap; gap:6px 12px; padding:12px 16px 4px; }
+  html body .nav-links{ display:flex; order:3; width:100%; gap:18px; overflow-x:auto; white-space:nowrap; padding:4px 0 8px; scrollbar-width:none; }
+  html body .nav-links::-webkit-scrollbar{ display:none; }
+}
+
+
+/* ---- nav basics (so pages without their own nav CSS, like Inspiration, still work) ---- */
+html body .nav-links{ display:flex; list-style:none; margin:0; padding:0; }
+html body .nav-links li{ list-style:none; }
+@media (min-width:860px){ html body .nav-links{ display:flex; } }
+html body *{ box-sizing:border-box; }
+html body .nav-logo{ display:flex; }
+
+/* ---- headings: one clean sans, no stretched display fonts ---- */
+html body h1, html body h2, html body h3{ font-family:'Inter',sans-serif; text-transform:none; letter-spacing:-.035em; }
+html body .display{ text-transform:none; }
+html body .script{ font-style:normal; }
+
+/* ---- buttons & cards: flat, rounded, one accent ---- */
+html body .btn, html body button.btn, html body a.btn{ box-shadow:none; }
+html body .card, html body [class$="-card"]{ box-shadow:none; }
+
+/* ---- footer ---- */
+.site-footer{
+  border-top:1px solid var(--line); padding:22px; text-align:center;
+  color:#727b89; font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+  background:var(--bg-1);
+}
+.site-footer a{ color:inherit; text-decoration:none; }
+.site-footer a:hover{ color:var(--gold); }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<nav id="nav">
+  <a class="nav-logo" href="index.html">Drums <span>by Sumit</span></a>
+  <ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="practice.html">Drum Library</a></li><li><a href="students.html">Students</a></li><li><a href="inspiration.html">Inspiration</a></li><li><a class="active" href="posters.html">Wall of Legends</a></li></ul>
+</nav>
+<main>
+  <h1>Wall of Legends</h1>
+  <p class="sub">Band posters. Tap Download to save one.</p>
+  <p id="status">Loading posters…</p>
+  <div id="wall"></div>
+</main>
+<script>
+(async function(){
+  const status = document.getElementById('status');
+  try{
+    const client = supabase.createClient('https://imehuukqfbqsuiehezat.supabase.co', 'sb_publishable_owAuQfrkTxuBB6YjPRcdyA_Ee7Cg2aq');
+    const {data, error} = await client.from('gig_posters').select('*').order('created_at', {ascending:false});
+    if(error) throw error;
+    status.textContent = data.length ? '' : 'No posters yet. Check back soon.';
+    data.forEach(p => {
+      const fig = document.createElement('figure'), img = new Image(), cap = document.createElement('figcaption'), name = document.createElement('span'), a = document.createElement('a');
+      img.src = p.image_url; img.alt = p.title; img.loading = 'lazy';
+      name.textContent = p.title;
+      a.href = p.image_url + '?download=' + encodeURIComponent(p.title + '.' + p.storage_path.split('.').pop());
+      a.textContent = 'Download';
+      cap.append(name, a); fig.append(img, cap);
+      document.getElementById('wall').append(fig);
+    });
+  }catch(e){ status.textContent = 'Posters could not load. Please refresh the page.'; }
+})();
+</script>
+</body>
+</html>
