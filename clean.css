@@ -92,3 +92,9 @@ html body .menu-btn{ display:none; }
 #nav .nav-links a.active{border-color:#e7b75a!important}
 main{padding-top:28px!important}
 }
+
+/* ---- phone & tablet: no big empty space under the menu on Home ---- */
+@media(max-width:1099px){
+  html body .hero{ min-height:0!important; align-items:flex-start!important; padding-top:28px!important; padding-bottom:36px!important; }
+  html body .hero .scroll-cue{ display:none!important; }
+}
