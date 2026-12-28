@@ -92,21 +92,21 @@ main{max-width:1180px;margin:auto;padding:110px 4vw 70px}
       <button data-filter="funk">Funk / groove</button>
       <button data-filter="indie">Indie / modern</button>
     </div>
-    <div class="count" id="count">36 artists</div>
+    <div class="count" id="count">37 artists</div>
   </div>
 
   <section class="grid" id="artistGrid" aria-label="Featured artists">
     <article class="card" data-genre="classic">
       <div class="art beatles"><small>THE SOUND OF A GENERATION</small><strong>The<br>Beatles</strong><span>Liverpool · Rock</span></div>
-      <div class="content"><div class="meta">Classic rock</div><h2>The Beatles</h2><p class="song">Start with: Come Together</p><div class="actions"><a class="listen" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=The+Beatles+Come+Together+official+music+video">▶ Listen on YouTube</a><span class="note">Feel & groove</span></div></div>
+      <div class="content"><div class="meta">Classic rock</div><h2>The Beatles</h2><p class="song">Start with: Come Together</p><div class="actions"><a class="listen" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=45cYwDMibGo">▶ Listen on YouTube</a><span class="note">Feel & groove</span></div></div>
     </article>
     <article class="card" data-genre="classic">
       <div class="art queen"><small>BIG SOUND · BIG IDEAS</small><strong>Queen</strong><span>London · Rock</span></div>
-      <div class="content"><div class="meta">Classic rock</div><h2>Queen</h2><p class="song">Start with: We Will Rock You</p><div class="actions"><a class="listen" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=Queen+We+Will+Rock+You+official+video">▶ Listen on YouTube</a><span class="note">Dynamics</span></div></div>
+      <div class="content"><div class="meta">Classic rock</div><h2>Queen</h2><p class="song">Start with: We Will Rock You</p><div class="actions"><a class="listen" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=-tJYN-eG1zk">▶ Listen on YouTube</a><span class="note">Dynamics</span></div></div>
     </article>
     <article class="card" data-genre="alternative">
       <div class="art nirvana"><small>LOUD · RAW · UNFILTERED</small><strong>Nirvana</strong><span>Seattle · Grunge</span></div>
-      <div class="content"><div class="meta">Alternative</div><h2>Nirvana</h2><p class="song">Start with: Smells Like Teen Spirit</p><div class="actions"><a class="listen" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=Nirvana+Smells+Like+Teen+Spirit+official+music+video">▶ Listen on YouTube</a><span class="note">Energy & control</span></div></div>
+      <div class="content"><div class="meta">Alternative</div><h2>Nirvana</h2><p class="song">Start with: Smells Like Teen Spirit</p><div class="actions"><a class="listen" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=hTWKbfoikeg">▶ Listen on YouTube</a><span class="note">Energy & control</span></div></div>
     </article>
     <article class="card" data-genre="classic">
       <div class="art zeppelin"><small>THE ART OF THE GROOVE</small><strong>Led<br>Zeppelin</strong><span>London · Hard rock</span></div>
@@ -122,6 +122,7 @@ main{max-width:1180px;margin:auto;padding:110px 4vw 70px}
 <script>
 
 const moreArtists = [
+  ["Def Leppard","Pour Some Sugar on Me","classic","Sheffield · Hard rock","Big, solid backbeat","ARENA ROCK ANTHEMS"],
   ["Green Day","American Idiot","punk","California · Pop punk","Powerful punk energy","PUNK ROCK · BIG CHORUSES"],
   ["Metallica","Enter Sandman","metal","California · Heavy metal","Heavy riffs & precision","HEAVY · PRECISE · POWERFUL"],
   ["Red Hot Chili Peppers","Can't Stop","funk","California · Funk rock","Groove & ghost notes","FUNK · ROCK · GROOVE"],
@@ -156,6 +157,7 @@ const moreArtists = [
   ["The White Stripes","Seven Nation Army","alternative","Detroit · Garage rock","Minimalism & impact","RAW · MINIMAL · BOLD"]
 ];
 
+const videos = {'The Beatles': '45cYwDMibGo', 'Queen': '-tJYN-eG1zk', 'Nirvana': 'hTWKbfoikeg', 'Def Leppard': 'Rqs4cMyMLnY', 'Green Day': 'Ee_uujKuJMI', 'Metallica': 'CD-E-LDc384', 'Red Hot Chili Peppers': '8DyziWtkfBw', 'Foo Fighters': 'SBjQ9tuuTJQ', 'AC/DC': 'pAgnJDJN4VA', 'The Rolling Stones': 'SGyOaCXr8Lw', 'Deep Purple': 'zUwEIt9ez7M', 'Black Sabbath': '0qanF-91aJo', 'Guns N’ Roses': '1w7OgIMMRc4', 'Bon Jovi': 'lDK9QqIzhwk', 'U2': 'GzZWSrr5wFI', 'Oasis': 'bx1Bh8ZvH84', 'Radiohead': '7AQSLozK7aA', 'Pearl Jam': 'CxKWTzr-k6s', 'Soundgarden': '3mbBbFH9fAg', 'Alice in Chains': 'Nco_kh8xJDs', 'Linkin Park': 'eVTXPUF4Oz4', 'Blink-182': '9Ht5RZpzPqw', 'The Offspring': '7iNbnineUCI', 'Arctic Monkeys': 'bpOSxM0rNPM', 'Muse': '3dm_5qWWDV8', 'The Strokes': 'TOypSnKFHrE', 'The Killers': 'gGdGFtwCNBE', 'The Police': 'MbXWrmQW-OE', 'Rush': 'auLBLk4ibAk', 'Dire Straits': 'h0ffIJ7ZO4U', 'The White Stripes': '0J2QdDbelmY'};
 const artistGrid = document.getElementById('artistGrid');
 const makeCard = ([name, song, genre, origin, note, tagline]) => {
   const card = document.createElement('article');
@@ -186,7 +188,7 @@ const makeCard = ([name, song, genre, origin, note, tagline]) => {
   link.className = 'listen';
   link.target = '_blank';
   link.rel = 'noopener';
-  link.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' ' + song + ' official audio');
+  link.href = videos[name] ? 'https://www.youtube.com/watch?v=' + videos[name] : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' ' + song + ' official audio');
   link.textContent = '▶ Listen on YouTube';
   const tip = document.createElement('span');
   tip.className = 'note';
