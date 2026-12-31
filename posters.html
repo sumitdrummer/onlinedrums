@@ -29,6 +29,18 @@ figure img{cursor:zoom-in}
 #preview #out,#preview #in{right:auto;width:42px;height:42px;padding:0;font-size:22px}
 #preview #out{left:14px}
 #preview #in{left:64px}
+#preview #save{left:auto;right:calc(50% + 6px);transform:none}
+#preview #print{top:auto;right:auto;left:calc(50% + 6px);bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:12px 22px;line-height:1.5}
+.card-print{background:none;color:var(--paper);border:1px solid var(--line);padding:7px 12px;border-radius:8px;font:600 13px Inter,sans-serif;cursor:pointer}
+figcaption span{margin-right:auto}
+#printArea{display:none}
+@media print{
+  @page{margin:8mm}
+  html body{background:#fff !important;margin:0}
+  html body > *{display:none !important}
+  html body > #printArea{display:block !important}
+  #printArea img{display:block;margin:0 auto;max-width:100%;max-height:270mm;object-fit:contain}
+}
 </style>
 <link rel="stylesheet" href="clean.css?v=3">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -55,7 +67,8 @@ figure img{cursor:zoom-in}
   <p id="status">Loading posters…</p>
   <div id="wall"></div>
 </main>
-<div id="preview" role="dialog" aria-modal="true" aria-label="Poster preview" hidden><button type="button" >&times; Cancel</button><div id="stage"><img alt="" draggable="false"></div><button type="button" id="out" aria-label="Zoom out">&minus;</button><button type="button" id="in" aria-label="Zoom in">+</button><button type="button" id="prev" aria-label="Previous poster">&#8249;</button><button type="button" id="next" aria-label="Next poster">&#8250;</button><a id="save">&#11015; Download</a></div>
+<div id="preview" role="dialog" aria-modal="true" aria-label="Poster preview" hidden><button type="button" >&times; Cancel</button><div id="stage"><img alt="" draggable="false"></div><button type="button" id="out" aria-label="Zoom out">&minus;</button><button type="button" id="in" aria-label="Zoom in">+</button><button type="button" id="prev" aria-label="Previous poster">&#8249;</button><button type="button" id="next" aria-label="Next poster">&#8250;</button><a id="save">&#11015; Download</a><button type="button" id="print">&#128424; Print</button></div>
+<div id="printArea"><img alt=""></div>
 <script>
 (async function(){
   const status = document.getElementById('status');
@@ -86,6 +99,14 @@ figure img{cursor:zoom-in}
   stage.addEventListener('mousedown', e => { drag = {x: e.clientX + stage.scrollLeft, y: e.clientY + stage.scrollTop}; });
   document.addEventListener('mousemove', e => { if(drag){ stage.scrollLeft = drag.x - e.clientX; stage.scrollTop = drag.y - e.clientY; } });
   document.addEventListener('mouseup', () => { drag = null; });
+  const printPoster = p => {
+    const img = document.querySelector('#printArea img');
+    img.onload = () => window.print();
+    img.onerror = () => alert('Poster could not load for printing.');
+    img.removeAttribute('src');
+    img.alt = p.title; img.src = p.image_url;
+  };
+  document.getElementById('print').addEventListener('click', () => printPoster(items[current]));
   const show = i => {
     zoom(1);
     current = (i + items.length) % items.length;
@@ -119,7 +140,10 @@ figure img{cursor:zoom-in}
       img.addEventListener('keydown', e => { if(e.key === 'Enter') open(); });
       a.href = link(p);
       a.textContent = 'Download';
-      cap.append(name, a); fig.append(img, cap);
+      const pb = document.createElement('button');
+      pb.type = 'button'; pb.className = 'card-print'; pb.textContent = 'Print';
+      pb.addEventListener('click', () => printPoster(p));
+      cap.append(name, pb, a); fig.append(img, cap);
       document.getElementById('wall').append(fig);
     });
   }catch(e){ status.textContent = 'Posters could not load. Please refresh the page.'; }
